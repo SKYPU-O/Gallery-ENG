@@ -64,7 +64,16 @@ function BracketBoard({ event, matches }: { event: SportEvent & { sport: Sport |
   const champion = final?.status === "finished" ? final.participants.find((p) => p.is_winner) : undefined;
 
   return (
-    <section className="animate-rise overflow-hidden rounded-3xl bg-gradient-to-br from-brand-950 via-brand-950 to-brand-800 text-white shadow-lg">
+    <section className="relative animate-rise overflow-hidden rounded-3xl bg-gradient-to-br from-brand-950 via-brand-950 to-brand-800 text-white shadow-lg">
+      {/* ตราโลโก้จาง ๆ เป็นพื้นหลังสาย */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/logo.png"
+        alt=""
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 left-1/2 h-[26rem] w-[26rem] -translate-x-1/2 -translate-y-1/2 opacity-[0.07] brightness-0 invert"
+      />
+      <div className="relative">
       {/* หัวสาย */}
       <div className="flex flex-wrap items-end justify-between gap-2 px-6 pt-6">
         <div>
@@ -126,6 +135,7 @@ function BracketBoard({ event, matches }: { event: SportEvent & { sport: Sport |
           </div>
         </div>
       )}
+      </div>
     </section>
   );
 }
