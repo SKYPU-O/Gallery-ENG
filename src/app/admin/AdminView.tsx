@@ -7,6 +7,7 @@ import { fetchMatches, type MatchWithDetails } from "@/lib/queries";
 import type { MatchStatus } from "@/lib/database.types";
 import { STATUS_LABEL, formatDateTime } from "@/lib/format";
 import { useLiveQuery } from "@/hooks/useLiveQuery";
+import { NewMatchForm } from "./NewMatchForm";
 import { Empty, ErrorBox, LiveIndicator, Loading, StatusBadge, TeamDot } from "@/components/ui";
 
 export function AdminView() {
@@ -88,12 +89,13 @@ function MatchEditorList() {
   );
   return (
     <div className="space-y-4">
+      <NewMatchForm />
       <div className="flex justify-end"><LiveIndicator connected={connected} /></div>
       {error && <ErrorBox message={error} />}
       {loading ? (
         <Loading />
       ) : data!.length === 0 ? (
-        <Empty>ไม่มีแมตช์ที่กำลังแข่งหรือรอแข่ง เพิ่มแมตช์ได้ที่ตาราง matches ใน Supabase</Empty>
+        <Empty>ไม่มีแมตช์ที่กำลังแข่งหรือรอแข่ง กดปุ่มเพิ่มแมตช์ใหม่ด้านบนเพื่อสร้างแมตช์</Empty>
       ) : (
         data!.map((m) => <MatchEditor key={m.id} match={m} />)
       )}

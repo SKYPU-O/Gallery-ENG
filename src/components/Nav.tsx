@@ -7,6 +7,7 @@ const LINKS = [
   { href: "/", label: "หน้าแรก" },
   { href: "/schedule", label: "ตารางแข่ง" },
   { href: "/results", label: "ผลการแข่งขัน" },
+  { href: "/standings", label: "ตารางคะแนน" },
   { href: "/sports", label: "รายการแข่งขัน" },
   { href: "/teams", label: "ทีม" },
 ];

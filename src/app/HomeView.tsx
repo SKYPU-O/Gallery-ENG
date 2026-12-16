@@ -7,7 +7,8 @@ import { dayKey, todayKey } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
 import type { Sport } from "@/lib/database.types";
 import { MatchCard } from "@/components/MatchCard";
-import { Empty, ErrorBox, LiveIndicator, Loading, SectionTitle } from "@/components/ui";
+import { fetchStandings } from "@/lib/standings";
+import { Empty, ErrorBox, LiveIndicator, Loading, SectionTitle, TeamDot } from "@/components/ui";
 
 async function loadHome() {
   const [live, upcoming, recent] = await Promise.all([
@@ -26,6 +27,7 @@ async function loadHome() {
 
 export function HomeView() {
   const { data, error, loading, connected } = useLiveQuery(loadHome, "home");
+  const standings = useLiveQuery(fetchStandings, "home-standings");
   const sports = useQuery(async () => {
     const { data, error } = await supabase.from("sports").select("*").order("name");
     if (error) throw error;
@@ -57,6 +59,32 @@ export function HomeView() {
       </section>
 
       {error && <ErrorBox message={error} />}
+
+      {standings.data && standings.data.overall.length > 0 && (
+        <section>
+          <SectionTitle right={<Link href="/standings" className="text-sm font-semibold text-brand-700 hover:underline">ตารางคะแนนแต่ละกีฬา →</Link>}>
+            คะแนนรวมแต่ละสี
+          </SectionTitle>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {standings.data.overall.map((r, i) => (
+              <Link
+                key={r.team.id}
+                href="/standings"
+                className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 transition hover:shadow-md"
+                style={{ borderTop: `6px solid ${r.team.color ?? "#94a3b8"}` }}
+              >
+                <p className="text-xs font-semibold text-slate-400">อันดับ {i + 1}</p>
+                <p className="mt-1 flex items-center gap-2 font-bold">
+                  <TeamDot team={r.team} /> {r.team.name}
+                </p>
+                <p className="mt-1 text-3xl font-extrabold tabular-nums text-brand-800">
+                  {r.points} <span className="text-sm font-semibold text-slate-400">คะแนน</span>
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section>
         <SectionTitle right={<LiveIndicator connected={connected} />}>
