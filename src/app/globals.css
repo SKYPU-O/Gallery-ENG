@@ -4,6 +4,21 @@
   --font-sans: var(--font-thai), ui-sans-serif, system-ui, sans-serif;
 }
 
+/* โทนสีหลักจากโลโก้ผู้จัดการแข่งขัน (#7E0001) */
+@theme {
+  --color-brand-50: #fdf2f2;
+  --color-brand-100: #fbe3e3;
+  --color-brand-200: #f5c2c2;
+  --color-brand-300: #ec9393;
+  --color-brand-400: #dc5a5a;
+  --color-brand-500: #c42b2b;
+  --color-brand-600: #a50f0f;
+  --color-brand-700: #8e0405;
+  --color-brand-800: #7e0001;
+  --color-brand-900: #5e0001;
+  --color-brand-950: #3b0000;
+}
+
 body {
   font-family: var(--font-sans);
 }

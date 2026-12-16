@@ -34,13 +34,15 @@ export function HomeView() {
 
   return (
     <div className="space-y-8">
-      <section className="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-red-900 p-6 text-white">
-        <h1 className="text-2xl font-extrabold sm:text-3xl">ผลการแข่งขันสด</h1>
-        <p className="mt-1 text-sm text-slate-300">
+      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-950 via-brand-800 to-brand-600 p-6 text-white">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.png" alt="" aria-hidden className="pointer-events-none absolute -right-8 -bottom-10 h-56 w-56 opacity-15 brightness-0 invert" />
+        <h1 className="relative text-2xl font-extrabold sm:text-3xl">ผลการแข่งขันสด</h1>
+        <p className="relative mt-1 text-sm text-brand-100">
           ติดตามคะแนนแบบเรียลไทม์ ตารางการแข่งขัน และผลการแข่งขันทุกชนิดกีฬา
         </p>
         {sports.data && sports.data.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="relative mt-4 flex flex-wrap gap-2">
             {sports.data.map((s) => (
               <Link
                 key={s.id}
@@ -76,7 +78,7 @@ export function HomeView() {
       </section>
 
       <section>
-        <SectionTitle right={<Link href="/schedule" className="text-sm text-red-700 hover:underline">ดูตารางทั้งหมด →</Link>}>
+        <SectionTitle right={<Link href="/schedule" className="text-sm font-semibold text-brand-700 hover:underline">ดูตารางทั้งหมด →</Link>}>
           แข่งวันนี้
         </SectionTitle>
         {loading ? (
@@ -104,7 +106,7 @@ export function HomeView() {
       )}
 
       <section>
-        <SectionTitle right={<Link href="/results" className="text-sm text-red-700 hover:underline">ผลทั้งหมด →</Link>}>
+        <SectionTitle right={<Link href="/results" className="text-sm font-semibold text-brand-700 hover:underline">ผลทั้งหมด →</Link>}>
           ผลการแข่งขันล่าสุด
         </SectionTitle>
         {loading ? (

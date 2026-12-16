@@ -53,7 +53,7 @@ export function SportsView() {
         <div className="grid gap-4 sm:grid-cols-2">
           {data!.sports.map((s) => (
             <section key={s.id} className="rounded-xl border border-slate-200 bg-white p-4">
-              <Link href={`/sports/${s.id}`} className="text-lg font-bold hover:text-red-700">
+              <Link href={`/sports/${s.id}`} className="text-lg font-bold hover:text-brand-700">
                 {s.icon} {s.name}
               </Link>
               {s.events.length === 0 ? (
@@ -62,7 +62,7 @@ export function SportsView() {
                 <ul className="mt-2 divide-y divide-slate-100">
                   {s.events.map((e) => (
                     <li key={e.id}>
-                      <Link href={`/events/${e.id}`} className="flex justify-between py-2 text-sm hover:text-red-700">
+                      <Link href={`/events/${e.id}`} className="flex justify-between py-2 text-sm hover:text-brand-700">
                         <span>{e.name}</span>
                         {e.category && <span className="text-slate-400">{e.category}</span>}
                       </Link>

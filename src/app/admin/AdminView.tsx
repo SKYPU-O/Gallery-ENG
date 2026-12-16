@@ -74,7 +74,7 @@ function Login() {
       <input className="w-full rounded-lg border border-slate-300 px-3 py-2" type="email" placeholder="อีเมล" value={email} onChange={(e) => setEmail(e.target.value)} required />
       <input className="w-full rounded-lg border border-slate-300 px-3 py-2" type="password" placeholder="รหัสผ่าน" value={password} onChange={(e) => setPassword(e.target.value)} required />
       {error && <p className="text-sm text-red-600">{error}</p>}
-      <button disabled={busy} className="w-full rounded-lg bg-slate-900 py-2 font-semibold text-white disabled:opacity-50">
+      <button disabled={busy} className="w-full rounded-lg bg-brand-800 py-2 font-semibold text-white disabled:opacity-50">
         {busy ? "กำลังเข้าสู่ระบบ…" : "เข้าสู่ระบบ"}
       </button>
     </form>
@@ -170,7 +170,7 @@ function MatchEditor({ match }: { match: MatchWithDetails }) {
             )}
             <button onClick={() => updateParticipant(p.team_id, { score: Math.max(0, p.score - 1) })} className="h-8 w-8 rounded-lg border border-slate-300 font-bold hover:bg-slate-100">−</button>
             <span className="w-12 text-center text-xl font-extrabold tabular-nums">{p.score}</span>
-            <button onClick={() => updateParticipant(p.team_id, { score: p.score + 1 })} className="h-8 w-8 rounded-lg bg-slate-900 font-bold text-white hover:bg-slate-700">+</button>
+            <button onClick={() => updateParticipant(p.team_id, { score: p.score + 1 })} className="h-8 w-8 rounded-lg bg-brand-800 font-bold text-white hover:bg-brand-700">+</button>
           </div>
         ))}
         {match.participants.length === 0 && <p className="text-sm text-slate-400">ยังไม่มีทีมในแมตช์นี้ (เพิ่มในตาราง match_participants)</p>}
@@ -223,7 +223,7 @@ function MatchEditor({ match }: { match: MatchWithDetails }) {
         </select>
         <input type="number" value={ev.points} onChange={(e) => setEv({ ...ev, points: e.target.value })} placeholder="แต้ม" className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm" />
         <input value={ev.description} onChange={(e) => setEv({ ...ev, description: e.target.value })} placeholder="รายละเอียด" className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm" />
-        <button className="rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-semibold text-white">เพิ่ม</button>
+        <button className="rounded-lg bg-brand-800 px-3 py-1.5 text-sm font-semibold text-white">เพิ่ม</button>
       </form>
 
       {msg && <p className="mt-2 text-sm text-red-600">{msg}</p>}

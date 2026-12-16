@@ -57,8 +57,8 @@ export function MatchView() {
         </Link>
       </div>
 
-      <section className="rounded-2xl bg-slate-900 p-6 text-white">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-300">
+      <section className="rounded-2xl bg-gradient-to-br from-brand-950 to-brand-800 p-6 text-white">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm text-brand-100">
           <span>
             {match.round && <>{match.round} · </>}
             {formatDateTime(match.scheduled_at)}
@@ -80,37 +80,37 @@ export function MatchView() {
               ) : (
                 <div key={`score-${i}`} className="text-center">
                   {showScore ? (
-                    <p className={`text-5xl font-extrabold tabular-nums ${match.status === "live" ? "text-red-400" : ""}`}>
+                    <p className={`text-5xl font-extrabold tabular-nums ${match.status === "live" ? "text-white" : ""}`}>
                       {match.participants[0].score} : {match.participants[1].score}
                     </p>
                   ) : (
-                    <p className="text-2xl font-bold text-slate-400">VS</p>
+                    <p className="text-2xl font-bold text-brand-200">VS</p>
                   )}
-                  {match.period && <p className="mt-1 text-sm text-slate-300">{match.period}</p>}
+                  {match.period && <p className="mt-1 text-sm text-brand-100">{match.period}</p>}
                 </div>
               ),
             )}
           </div>
         ) : match.participants.length === 0 ? (
-          <p className="text-slate-400">ยังไม่ระบุทีมที่แข่ง</p>
+          <p className="text-brand-200">ยังไม่ระบุทีมที่แข่ง</p>
         ) : (
           <ol className="space-y-2">
             {match.participants.map((p, i) => (
               <li key={p.team_id} className="flex items-center gap-3 rounded-lg bg-white/5 px-3 py-2">
-                <span className="w-8 text-right text-lg font-bold tabular-nums text-slate-400">{p.result_rank ?? i + 1}</span>
+                <span className="w-8 text-right text-lg font-bold tabular-nums text-brand-200">{p.result_rank ?? i + 1}</span>
                 <TeamDot team={p.team} size={14} />
                 <Link href={`/teams/${p.team_id}`} className="flex-1 font-semibold hover:underline">{p.team?.name}</Link>
                 {showScore && (
                   <span className="text-lg font-bold tabular-nums">
-                    {p.score} <span className="text-sm text-slate-400">{sport?.scoring_unit}</span>
+                    {p.score} <span className="text-sm text-brand-200">{sport?.scoring_unit}</span>
                   </span>
                 )}
               </li>
             ))}
-            {match.period && <p className="pt-1 text-sm text-slate-300">{match.period}</p>}
+            {match.period && <p className="pt-1 text-sm text-brand-100">{match.period}</p>}
           </ol>
         )}
-        {match.notes && <p className="mt-4 text-sm text-slate-300">{match.notes}</p>}
+        {match.notes && <p className="mt-4 text-sm text-brand-100">{match.notes}</p>}
       </section>
 
       <section>

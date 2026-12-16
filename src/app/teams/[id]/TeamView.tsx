@@ -79,7 +79,7 @@ export function TeamView() {
           <div className="grid gap-4 sm:grid-cols-2">
             {[...byEvent.entries()].map(([eventId, g]) => (
               <div key={eventId} className="rounded-xl border border-slate-200 bg-white p-4">
-                <Link href={`/events/${eventId}`} className="font-bold hover:text-red-700">
+                <Link href={`/events/${eventId}`} className="font-bold hover:text-brand-700">
                   {g.event?.sport?.icon} {g.event?.sport?.name} · {g.event?.name}
                   {g.event?.category ? ` (${g.event.category})` : ""}
                 </Link>

@@ -69,7 +69,7 @@ export function Empty({ children }: { children: React.ReactNode }) {
 export function SectionTitle({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
   return (
     <div className="mb-3 flex items-end justify-between gap-3">
-      <h2 className="text-lg font-bold text-slate-900">{children}</h2>
+      <h2 className="border-l-4 border-brand-800 pl-2.5 text-lg font-bold text-slate-900">{children}</h2>
       {right}
     </div>
   );

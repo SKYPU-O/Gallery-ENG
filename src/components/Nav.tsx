@@ -22,7 +22,7 @@ export function NavLinks() {
             key={l.href}
             href={l.href}
             className={`whitespace-nowrap rounded-full px-3 py-1.5 transition ${
-              active ? "bg-white text-slate-900 font-semibold" : "text-slate-300 hover:bg-white/10"
+              active ? "bg-white text-brand-800 font-semibold" : "text-brand-100 hover:bg-white/15"
             }`}
           >
             {l.label}

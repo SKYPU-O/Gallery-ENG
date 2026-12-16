@@ -93,7 +93,7 @@ export function EventView() {
                   <tr key={s.team_id} className="border-t border-slate-100">
                     <td className="px-3 py-2 font-semibold text-slate-400">{i + 1}</td>
                     <td className="px-3 py-2 font-medium">
-                      <Link href={`/teams/${s.team_id}`} className="hover:text-red-700">{s.team_name}</Link>
+                      <Link href={`/teams/${s.team_id}`} className="hover:text-brand-700">{s.team_name}</Link>
                     </td>
                     <td className="px-3 py-2 text-center tabular-nums">{s.played}</td>
                     <td className="px-3 py-2 text-center tabular-nums">{s.wins}</td>
@@ -131,7 +131,7 @@ export function EventView() {
           <div className="grid gap-4 sm:grid-cols-2">
             {[...teams.entries()].map(([teamId, g]) => (
               <div key={teamId} className="rounded-xl border border-slate-200 bg-white p-4">
-                <Link href={`/teams/${teamId}`} className="flex items-center gap-2 font-bold hover:text-red-700">
+                <Link href={`/teams/${teamId}`} className="flex items-center gap-2 font-bold hover:text-brand-700">
                   <TeamDot team={g.team} /> {g.team?.name}
                 </Link>
                 <RosterList players={g.players} />
