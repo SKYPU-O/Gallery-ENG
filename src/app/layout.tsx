@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Mitr } from "next/font/google";
 import { INFO_LINKS } from "@/lib/links";
-import { InfoLinks, NavFallback, NavLinks } from "@/components/Nav";
+import { BottomBar, BottomBarFallback, InfoLinks, NavFallback, NavLinks } from "@/components/Nav";
 import { AnnouncementBanner } from "@/components/AnnouncementBanner";
 import "./globals.css";
 
@@ -31,12 +31,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <span className="grid h-8 w-8 place-items-center rounded-full bg-white p-0.5">
                   <Image src="/logo.png" alt="โลโก้ผู้จัดการแข่งขัน" width={28} height={28} priority />
                 </span>
-                <span className="font-display text-lg font-bold tracking-wide">ENGIN-SPORTGAME</span>
+                <span className="font-display text-base font-bold tracking-wide sm:text-lg">ENGIN-SPORTGAME</span>
               </Link>
               <InfoLinks />
             </div>
           </div>
-          <div className="bg-brand-900">
+          <div className="hidden bg-brand-900 sm:block">
             <div className="mx-auto max-w-4xl px-4">
               <Suspense fallback={<NavFallback />}>
                 <NavLinks />
@@ -45,8 +45,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
           <AnnouncementBanner />
         </header>
-        <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6">{children}</main>
-        <footer className="mt-8 border-t-2 border-brand-800 bg-brand-950 py-6 text-center text-xs text-neutral-500">
+        <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-5 sm:py-6">{children}</main>
+        <footer className="mt-8 border-t-2 border-brand-800 bg-brand-950 px-4 pt-6 pb-24 text-center text-xs text-neutral-500 sm:pb-6">
           <Image src="/logo.png" alt="" width={32} height={32} className="mx-auto mb-2 rounded-full bg-white p-0.5" />
           <div className="mb-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-neutral-300">
             {[...INFO_LINKS, { href: "/admin", label: "สำหรับผู้ดูแล" }].map((l) => (
@@ -55,6 +55,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
           ENGIN-SPORTGAME · ข้อมูลอัปเดตแบบเรียลไทม์
         </footer>
+        {/* แถบเมนูล่างสำหรับมือถือ */}
+        <Suspense fallback={<BottomBarFallback />}>
+          <BottomBar />
+        </Suspense>
       </body>
     </html>
   );

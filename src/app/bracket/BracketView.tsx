@@ -82,12 +82,38 @@ function BracketBoard({ event, matches }: { event: SportEvent & { sport: Sport |
         </div>
         <p className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">สายการแข่งขัน 4 สี</p>
       </div>
-      {matches.length > 0 && <p className="px-6 pt-2 text-xs text-brand-200 sm:hidden">เลื่อนซ้าย-ขวาเพื่อดูสายทั้งหมด →</p>}
 
       {matches.length === 0 ? (
         <p className="px-6 pt-4 pb-8 text-sm text-brand-100">ยังไม่ได้จัดสายการแข่งขัน</p>
       ) : (
-        <div className="overflow-x-auto px-6 pt-5 pb-7">
+        <>
+        {/* มือถือ: เรียงรอบจากบนลงล่าง */}
+        <div className="space-y-5 px-5 pt-5 pb-6 sm:hidden">
+          <div className="animate-rise space-y-2.5">
+            <RoundHeader title="รอบรองชนะเลิศ" bestOf={semi1?.best_of ?? semi2?.best_of} />
+            <MatchTile match={semi1} no={1} />
+            <MatchTile match={semi2} no={2} />
+          </div>
+          <div className="animate-rise space-y-2.5 [animation-delay:150ms]">
+            <RoundHeader title="รอบชิงชนะเลิศ" bestOf={final?.best_of} highlight />
+            <MatchTile match={final} no={4} big />
+          </div>
+          <div className="animate-rise space-y-2.5 [animation-delay:250ms]">
+            <RoundHeader title="ชิงอันดับ 3" bestOf={third?.best_of} />
+            <MatchTile match={third} no={3} loserSlots />
+          </div>
+          <div
+            className="flex animate-rise items-center gap-3 rounded-xl border-2 border-amber-300/80 bg-white/10 px-4 py-3 [animation-delay:350ms]"
+            style={champion?.team?.color ? { boxShadow: `inset 6px 0 0 ${champion.team.color}` } : undefined}
+          >
+            <span className={`text-4xl ${champion ? "animate-float" : ""}`}>🏆</span>
+            <div>
+              <p className="text-xs text-brand-200">แชมป์</p>
+              <p className={champion ? "text-lg font-bold" : "text-sm text-brand-100"}>{champion ? champion.team?.name : "ผู้ชนะแมตช์ 4"}</p>
+            </div>
+          </div>
+        </div>
+        <div className="hidden overflow-x-auto px-6 pt-5 pb-7 sm:block">
           <div className="grid min-w-[720px] grid-cols-[1fr_2.5rem_1fr_2.5rem_0.85fr] gap-y-2">
             {/* หัวคอลัมน์ */}
             <RoundHeader title="รอบรองชนะเลิศ" bestOf={semi1?.best_of ?? semi2?.best_of} />
@@ -134,6 +160,7 @@ function BracketBoard({ event, matches }: { event: SportEvent & { sport: Sport |
             </div>
           </div>
         </div>
+        </>
       )}
       </div>
     </section>
