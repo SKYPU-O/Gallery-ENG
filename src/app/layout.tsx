@@ -22,7 +22,7 @@ const displayFont = Kanit({
 });
 
 export const metadata: Metadata = {
-  title: { default: "ผลการแข่งขันกีฬา", template: "%s | ผลการแข่งขันกีฬา" },
+  title: { default: "ENGIN-SPORTGAME", template: "%s | ENGIN-SPORTGAME" },
   description: "ตารางการแข่งขัน ผลการแข่งขันสด รายการแข่งขัน และรายชื่อนักกีฬาของแต่ละทีม",
 };
 
@@ -37,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <span className="grid h-8 w-8 place-items-center rounded-full bg-white p-0.5">
                   <Image src="/logo.png" alt="โลโก้ผู้จัดการแข่งขัน" width={28} height={28} priority />
                 </span>
-                ผลการแข่งขันกีฬา
+                <span className="font-display text-lg font-bold tracking-wide">ENGIN-SPORTGAME</span>
               </Link>
               <InfoLinks />
             </div>
@@ -59,7 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link key={l.href} href={l.href} className="hover:text-brand-800">{l.label}</Link>
             ))}
           </div>
-          ข้อมูลอัปเดตแบบเรียลไทม์
+          ENGIN-SPORTGAME · ข้อมูลอัปเดตแบบเรียลไทม์
         </footer>
       </body>
     </html>
