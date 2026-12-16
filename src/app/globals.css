@@ -5,7 +5,7 @@
   --font-display: var(--font-kanit), var(--font-thai), ui-sans-serif, sans-serif;
 }
 
-/* โทนสีหลักจากโลโก้ผู้จัดการแข่งขัน (#7E0001) */
+/* ธีมแดงเลือดหมู-ดำ: เฉด 50–800 เป็นแดงเลือดหมูจากโลโก้ (#7E0001) เฉด 900–950 เป็นดำ */
 @theme {
   --color-brand-50: #fdf2f2;
   --color-brand-100: #fbe3e3;
@@ -16,8 +16,8 @@
   --color-brand-600: #a50f0f;
   --color-brand-700: #8e0405;
   --color-brand-800: #7e0001;
-  --color-brand-900: #5e0001;
-  --color-brand-950: #3b0000;
+  --color-brand-900: #171717;
+  --color-brand-950: #0a0a0a;
 
   --animate-page: page-in 0.35s ease-out both;
   --animate-rise: rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;

@@ -64,7 +64,7 @@ function BracketBoard({ event, matches }: { event: SportEvent & { sport: Sport |
   const champion = final?.status === "finished" ? final.participants.find((p) => p.is_winner) : undefined;
 
   return (
-    <section className="animate-rise overflow-hidden rounded-3xl bg-gradient-to-br from-brand-950 via-brand-900 to-brand-700 text-white shadow-lg">
+    <section className="animate-rise overflow-hidden rounded-3xl bg-gradient-to-br from-brand-950 via-brand-950 to-brand-800 text-white shadow-lg">
       {/* หัวสาย */}
       <div className="flex flex-wrap items-end justify-between gap-2 px-6 pt-6">
         <div>

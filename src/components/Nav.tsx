@@ -28,7 +28,7 @@ function LinkRow({ pathname }: { pathname: string }) {
             key={l.href}
             href={l.href}
             className={`whitespace-nowrap border-b-2 py-2.5 transition ${
-              on ? "border-brand-800 font-bold text-brand-800" : "border-transparent text-stone-500 hover:text-stone-900"
+              on ? "border-brand-500 font-bold text-white" : "border-transparent text-neutral-400 hover:text-white"
             }`}
           >
             {l.label}
@@ -41,7 +41,7 @@ function LinkRow({ pathname }: { pathname: string }) {
 
 export function InfoLinks() {
   return (
-    <div className="hidden gap-4 text-xs text-brand-100 sm:flex">
+    <div className="hidden gap-4 text-xs text-neutral-300 sm:flex">
       {INFO_LINKS.map((l) => (
         <Link key={l.href} href={l.href} className="whitespace-nowrap hover:text-white">
           {l.label}

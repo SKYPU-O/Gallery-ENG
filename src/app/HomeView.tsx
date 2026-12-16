@@ -49,7 +49,7 @@ export function HomeView() {
   return (
     <div className="space-y-7">
       {/* ส่วนหัวพร้อมตราโลโก้ */}
-      <section className="relative animate-rise overflow-hidden rounded-3xl bg-gradient-to-br from-brand-950 via-brand-800 to-brand-600 p-6 text-white">
+      <section className="relative animate-rise overflow-hidden rounded-3xl bg-gradient-to-br from-brand-950 via-brand-900 to-brand-800 p-6 text-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/logo.png"

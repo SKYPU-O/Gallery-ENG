@@ -7,7 +7,7 @@ export function StandingsTable({ rows, compact = false }: { rows: Row[]; compact
   return (
     <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
       <table className="w-full text-sm">
-        <thead className="bg-brand-50 text-brand-900">
+        <thead className="bg-brand-950 text-white">
           <tr>
             <th className="px-3 py-2 text-left">#</th>
             <th className="px-3 py-2 text-left">สี</th>
