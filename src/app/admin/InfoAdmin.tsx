@@ -4,6 +4,7 @@ import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useLiveQuery, useQuery } from "@/hooks/useLiveQuery";
 import type { Sport, Venue } from "@/lib/database.types";
+import { ImagePicker } from "@/components/ImageUpload";
 
 const input = "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm";
 
@@ -38,7 +39,10 @@ export function VenuesAdmin() {
         <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="ชื่อสนาม เช่น โรงยิม 1" className={input} />
         <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={2} placeholder="รายละเอียด เช่น ชั้น 2 อาคารกีฬา ใช้แข่ง FUTSAL และ BASKETBALL" className={input} />
         <input value={form.map_url} onChange={(e) => setForm({ ...form, map_url: e.target.value })} placeholder="ลิงก์ Google Maps (ถ้าใช้ลิงก์จากปุ่มแชร์ > ฝังแผนที่ จะแสดงแผนที่ในหน้าเว็บ)" className={input} />
-        <input value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} placeholder="ลิงก์รูปแผนผังสนาม (ไม่บังคับ)" className={input} />
+        <div>
+          <p className="mb-1 text-sm text-slate-600">รูปแผนผังสนาม (ไม่บังคับ)</p>
+          <ImagePicker folder="venues" value={form.image_url} onChange={(url) => setForm({ ...form, image_url: url })} label="อัปโหลดรูปแผนผัง" />
+        </div>
         <div className="flex items-center gap-2">
           <button className="rounded-lg bg-brand-800 px-4 py-1.5 text-sm font-semibold text-white">เพิ่มสนาม</button>
           {err && <span className="text-sm text-red-600">{err}</span>}
@@ -46,10 +50,22 @@ export function VenuesAdmin() {
       </form>
       <ul className="space-y-2">
         {data?.map((v) => (
-          <li key={v.id} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 text-sm">
+          <li key={v.id} className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 text-sm">
             <span className="flex-1">
               <b>📍 {v.name}</b>
               {v.description && <span className="block text-xs text-slate-500">{v.description}</span>}
+              <span className="mt-2 block">
+                <ImagePicker
+                  folder="venues"
+                  value={v.image_url ?? ""}
+                  label="เพิ่มรูปแผนผัง"
+                  onChange={async (url) => {
+                    const { error } = await supabase.from("venues").update({ image_url: url || null }).eq("id", v.id);
+                    setErr(error ? `บันทึกรูปไม่สำเร็จ: ${error.message}` : null);
+                    reload();
+                  }}
+                />
+              </span>
             </span>
             <button
               onClick={async () => {
