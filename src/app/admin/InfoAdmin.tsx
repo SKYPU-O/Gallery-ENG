@@ -9,7 +9,7 @@ const input = "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm";
 
 /** จัดการสนามแข่ง: ชื่อ คำอธิบาย ลิงก์ Google Maps และรูปแผนผัง */
 export function VenuesAdmin() {
-  const { data } = useLiveQuery(async () => {
+  const { data, reload } = useLiveQuery(async () => {
     const { data, error } = await supabase.from("venues").select("*").order("id");
     if (error) throw error;
     return data as Venue[];
@@ -31,6 +31,7 @@ export function VenuesAdmin() {
           });
           setErr(error ? error.message : null);
           if (!error) setForm({ name: "", description: "", map_url: "", image_url: "" });
+          reload();
         }}
       >
         <p className="font-bold">เพิ่มสนาม</p>
@@ -51,8 +52,11 @@ export function VenuesAdmin() {
               {v.description && <span className="block text-xs text-slate-500">{v.description}</span>}
             </span>
             <button
-              onClick={() => {
-                if (confirm(`ลบสนาม "${v.name}"?`)) supabase.from("venues").delete().eq("id", v.id);
+              onClick={async () => {
+                if (!confirm(`ลบสนาม "${v.name}"?`)) return;
+                const { error } = await supabase.from("venues").delete().eq("id", v.id);
+                setErr(error ? `ลบไม่สำเร็จ: ${error.message}` : null);
+                reload();
               }}
               className="rounded-lg border border-red-200 px-3 py-1 text-xs font-semibold text-red-700"
             >

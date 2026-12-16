@@ -14,6 +14,7 @@ export function useLiveQuery<T>(fetcher: () => Promise<T>, key: string, tables: 
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [connected, setConnected] = useState(false);
+  const [tick, setTick] = useState(0);
   const fetcherRef = useRef(fetcher);
 
   useEffect(() => {
@@ -59,7 +60,17 @@ export function useLiveQuery<T>(fetcher: () => Promise<T>, key: string, tables: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, tables.join(",")]);
 
-  return { data, error, loading: data === null && error === null, connected };
+  // โหลดใหม่ทันทีหลังผู้ดูแลแก้ข้อมูล (ไม่ต้องรอ Realtime)
+  useEffect(() => {
+    if (tick === 0) return;
+    let cancelled = false;
+    fetcherRef.current().then((d) => !cancelled && setData(d)).catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [tick]);
+
+  return { data, error, loading: data === null && error === null, connected, reload: () => setTick((t) => t + 1) };
 }
 
 /** โหลดข้อมูลครั้งเดียว สำหรับข้อมูลที่ไม่ค่อยเปลี่ยน (กีฬา ทีม นักกีฬา) */

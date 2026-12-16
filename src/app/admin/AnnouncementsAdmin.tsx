@@ -13,7 +13,7 @@ const LEVELS: { value: Announcement["level"]; label: string }[] = [
 ];
 
 export function AnnouncementsAdmin() {
-  const { data } = useLiveQuery(async () => {
+  const { data, reload } = useLiveQuery(async () => {
     const { data, error } = await supabase.from("announcements").select("*").order("created_at", { ascending: false }).limit(20);
     if (error) throw error;
     return data as Announcement[];
@@ -31,6 +31,7 @@ export function AnnouncementsAdmin() {
           const { error } = await supabase.from("announcements").insert({ message: message.trim(), level });
           setErr(error ? error.message : null);
           if (!error) setMessage("");
+          reload();
         }}
       >
         <p className="font-bold">ประกาศใหม่</p>
@@ -54,7 +55,12 @@ export function AnnouncementsAdmin() {
               <span className="block text-xs text-slate-400">{formatDateTime(a.created_at)} · {a.active ? "กำลังแสดง" : "ปิดแล้ว"}</span>
             </span>
             <button
-              onClick={() => supabase.from("announcements").update({ active: !a.active }).eq("id", a.id)}
+              onClick={async () => {
+                // ต้อง await เพราะคำสั่งของ Supabase จะยังไม่ถูกส่งจนกว่าจะ await
+                const { error } = await supabase.from("announcements").update({ active: !a.active }).eq("id", a.id);
+                setErr(error ? `ปิดประกาศไม่สำเร็จ: ${error.message}` : null);
+                reload();
+              }}
               className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-semibold"
             >
               {a.active ? "ปิดประกาศ" : "แสดงอีกครั้ง"}
