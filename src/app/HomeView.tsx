@@ -8,7 +8,7 @@ import { MatchList } from "@/components/MatchCard";
 import { fetchStandings } from "@/lib/standings";
 import { TeamFilter, filterByTeam } from "@/components/TeamFilter";
 import { useMyTeam } from "@/hooks/useMyTeam";
-import { ErrorBox, LiveIndicator, Loading, SectionTitle } from "@/components/ui";
+import { ErrorBox, LiveIndicator, Loading, SectionTitle, TeamDot } from "@/components/ui";
 
 async function loadHome() {
   const [live, upcoming, recent] = await Promise.all([
@@ -24,6 +24,9 @@ async function loadHome() {
     recent,
   };
 }
+
+/** คะแนนเท่ากันได้อันดับเดียวกัน */
+const rankOf = (rows: { points: number }[], i: number) => rows.findIndex((r) => r.points === rows[i].points) + 1;
 
 const MoreLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
   <Link href={href} className="text-sm font-semibold text-brand-700 hover:underline">
@@ -42,34 +45,46 @@ export function HomeView() {
   };
   const standings = useLiveQuery(fetchStandings, "home-standings");
   const overall = standings.data?.overall ?? [];
-  const top = overall[0]?.points ?? 0;
 
   return (
     <div className="space-y-7">
+      {/* ส่วนหัวพร้อมตราโลโก้ */}
+      <section className="relative animate-rise overflow-hidden rounded-3xl bg-gradient-to-br from-brand-950 via-brand-800 to-brand-600 p-6 text-white">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/logo.png"
+          alt=""
+          aria-hidden
+          className="pointer-events-none absolute -right-8 -bottom-10 h-56 w-56 animate-float opacity-15 brightness-0 invert"
+        />
+        <p className="relative inline-flex items-center gap-1.5 text-sm font-semibold text-brand-200"><span className="h-2 w-2 animate-pulse rounded-full bg-red-400" /> ผลการแข่งขันสด</p>
+        <h1 className="relative text-3xl font-bold tracking-wide sm:text-4xl">ENGIN-SPORTGAME</h1>
+        <p className="relative mt-1 text-sm text-brand-100">ติดตามคะแนนแบบเรียลไทม์ ตารางการแข่งขัน และผลการแข่งขันทุกชนิดกีฬา</p>
+      </section>
+
       {/* คะแนนรวมแต่ละสี */}
       {overall.length > 0 && (
-        <section className="animate-rise rounded-3xl bg-gradient-to-br from-brand-900 to-brand-700 p-5 text-white">
-          <div className="mb-3 flex items-center justify-between">
-            <h1 className="text-lg font-extrabold">คะแนนรวมแต่ละสี</h1>
-            <Link href="/standings" className="text-xs font-semibold text-brand-100 hover:text-white">
-              ดูแยกกีฬา →
-            </Link>
-          </div>
-          <ol className="space-y-2">
+        <section>
+          <SectionTitle right={<MoreLink href="/standings">ดูแยกกีฬา</MoreLink>}>คะแนนรวมแต่ละสี</SectionTitle>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {overall.map((r, i) => (
-              <li key={r.team.id} className="flex items-center gap-3 transition-all duration-500">
-                <span className="w-4 text-sm font-bold tabular-nums text-brand-200">{i + 1}</span>
-                <span className="w-14 shrink-0 text-sm font-semibold">{r.team.name}</span>
-                <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/10">
-                  <span
-                    className="block h-full origin-left animate-grow rounded-full transition-[width] duration-700"
-                    style={{ width: `${top ? Math.max(4, (r.points / top) * 100) : 4}%`, background: r.team.color ?? "#fff" }}
-                  />
-                </span>
-                <span key={r.points} className="font-display inline-block w-10 animate-pop text-right text-lg font-bold tabular-nums">{r.points}</span>
-              </li>
+              <Link
+                key={r.team.id}
+                href="/standings"
+                className="animate-rise rounded-2xl bg-white p-4 ring-1 ring-stone-200 transition hover:-translate-y-0.5 hover:shadow-md"
+                style={{ borderTop: `6px solid ${r.team.color ?? "#a8a29e"}`, animationDelay: `${i * 70}ms` }}
+              >
+                <p className="text-xs font-semibold text-stone-400">อันดับ {rankOf(overall, i)}</p>
+                <p className="mt-1 flex items-center gap-2 font-bold">
+                  <TeamDot team={r.team} /> {r.team.name}
+                </p>
+                <p className="mt-1 text-3xl font-bold tabular-nums text-brand-800">
+                  <span key={r.points} className="font-display inline-block animate-pop">{r.points}</span>{" "}
+                  <span className="text-sm font-semibold text-stone-400">คะแนน</span>
+                </p>
+              </Link>
             ))}
-          </ol>
+          </div>
         </section>
       )}
 
