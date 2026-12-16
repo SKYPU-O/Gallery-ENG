@@ -44,6 +44,7 @@ function EventBracket({ event, teams, matches }: { event: SportEvent; teams: Tea
   const [seeds, setSeeds] = useState<number[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   const toggle = (id: number) => setSeeds((s) => (s.includes(id) ? s.filter((x) => x !== id) : s.length < 4 ? [...s, id] : s));
 
   const create = async () => {
@@ -78,11 +79,42 @@ function EventBracket({ event, teams, matches }: { event: SportEvent; teams: Tea
     setMsg("สร้างสายการแข่งขันแล้ว ตั้งวันเวลาแข่งได้ในตาราง matches หรือดูได้ที่หน้าสายแข่ง");
   };
 
+  // ล้างสายทั้งหมดของรายการนี้ (แมตช์ ทีม และเหตุการณ์ในแมตช์จะถูกลบตามกัน)
+  const reset = async () => {
+    setBusy(true);
+    const { error } = await supabase
+      .from("matches")
+      .delete()
+      .eq("event_id", event.id)
+      .not("bracket_round", "is", null);
+    setBusy(false);
+    setConfirmReset(false);
+    setSeeds([]);
+    setMsg(error ? `ล้างสายไม่สำเร็จ: ${error.message}` : "ล้างสายแล้ว เลือกมือวางเพื่อจัดสายใหม่ได้เลย");
+  };
+
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-4">
       <p className="font-bold">{event.name}</p>
       {matches.length > 0 ? (
-        <p className="mt-1 text-sm text-emerald-700">จัดสายแล้ว ({matches.length} แมตช์) แก้คะแนนได้ในแท็บผลสด</p>
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <p className="text-sm text-emerald-700">จัดสายแล้ว ({matches.length} แมตช์) แก้คะแนนได้ในแท็บผลสด</p>
+          {!confirmReset ? (
+            <button onClick={() => setConfirmReset(true)} className="ml-auto rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+              ล้างสาย / เริ่มใหม่
+            </button>
+          ) : (
+            <span className="ml-auto flex flex-wrap items-center gap-2 rounded-lg bg-red-50 px-3 py-1.5 text-sm text-red-700">
+              ลบแมตช์และคะแนนในสายนี้ทั้งหมด กู้คืนไม่ได้ ยืนยัน?
+              <button disabled={busy} onClick={reset} className="rounded-md bg-red-600 px-2.5 py-1 font-semibold text-white disabled:opacity-40">
+                {busy ? "กำลังล้าง…" : "ยืนยันล้างสาย"}
+              </button>
+              <button onClick={() => setConfirmReset(false)} className="rounded-md border border-red-200 px-2.5 py-1">
+                ยกเลิก
+              </button>
+            </span>
+          )}
+        </div>
       ) : (
         <>
           <div className="mt-2 flex flex-wrap gap-2">
