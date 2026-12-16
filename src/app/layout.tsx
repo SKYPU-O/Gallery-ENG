@@ -2,16 +2,23 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Noto_Sans_Thai } from "next/font/google";
+import { IBM_Plex_Sans_Thai, Kanit } from "next/font/google";
 import { INFO_LINKS } from "@/lib/links";
 import { InfoLinks, NavFallback, NavLinks } from "@/components/Nav";
 import { AnnouncementBanner } from "@/components/AnnouncementBanner";
 import "./globals.css";
 
-const notoThai = Noto_Sans_Thai({
+const bodyFont = IBM_Plex_Sans_Thai({
   variable: "--font-thai",
   subsets: ["thai", "latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
+});
+
+// ฟอนต์หัวข้อและตัวเลขคะแนน
+const displayFont = Kanit({
+  variable: "--font-kanit",
+  subsets: ["thai", "latin"],
+  weight: ["500", "600", "700", "800"],
 });
 
 export const metadata: Metadata = {
@@ -21,7 +28,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="th" className={`${notoThai.variable} h-full antialiased`}>
+    <html lang="th" className={`${bodyFont.variable} ${displayFont.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-stone-100 text-stone-900">
         <header className="sticky top-0 z-20 shadow-sm">
           <div className="bg-brand-800 text-white">

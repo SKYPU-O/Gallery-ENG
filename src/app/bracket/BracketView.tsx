@@ -64,7 +64,7 @@ function BracketBoard({ event, matches }: { event: SportEvent & { sport: Sport |
   const champion = final?.status === "finished" ? final.participants.find((p) => p.is_winner) : undefined;
 
   return (
-    <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-brand-950 via-brand-900 to-brand-700 text-white shadow-lg">
+    <section className="animate-rise overflow-hidden rounded-3xl bg-gradient-to-br from-brand-950 via-brand-900 to-brand-700 text-white shadow-lg">
       {/* หัวสาย */}
       <div className="flex flex-wrap items-end justify-between gap-2 px-6 pt-6">
         <div>
@@ -89,19 +89,19 @@ function BracketBoard({ event, matches }: { event: SportEvent & { sport: Sport |
 
             {/* รองชนะเลิศ: สองแมตช์ จุดกึ่งกลางอยู่ที่ 25% และ 75% ของความสูง */}
             <div className="flex flex-col">
-              <div className="flex flex-1 items-center py-3"><MatchTile match={semi1} no={1} /></div>
-              <div className="flex flex-1 items-center py-3"><MatchTile match={semi2} no={2} /></div>
+              <div className="flex flex-1 animate-rise items-center py-3"><MatchTile match={semi1} no={1} /></div>
+              <div className="flex flex-1 animate-rise items-center py-3 [animation-delay:100ms]"><MatchTile match={semi2} no={2} /></div>
             </div>
-            <div className="relative" aria-hidden>
+            <div className="relative animate-draw [animation-delay:250ms]" aria-hidden>
               <span className="absolute top-1/4 left-0 h-1/2 w-1/2 rounded-r-md border-y-2 border-r-2 border-white/40" />
               <span className="absolute top-1/2 right-0 w-1/2 border-t-2 border-white/40" />
             </div>
-            <div className="flex items-center"><MatchTile match={final} no={4} big /></div>
-            <div className="relative" aria-hidden>
+            <div className="flex animate-rise items-center [animation-delay:400ms]"><MatchTile match={final} no={4} big /></div>
+            <div className="relative animate-draw [animation-delay:550ms]" aria-hidden>
               <span className="absolute top-1/2 inset-x-0 border-t-2 border-amber-300/70" />
             </div>
-            <div className="flex flex-col items-center justify-center text-center">
-              <div className="text-6xl drop-shadow-lg">🏆</div>
+            <div className="flex animate-rise flex-col items-center justify-center text-center [animation-delay:650ms]">
+              <div className={`text-6xl drop-shadow-lg ${champion ? "animate-float" : ""}`}>🏆</div>
               <div
                 className="mt-3 w-full rounded-xl border-2 border-amber-300/80 bg-white/10 px-3 py-3"
                 style={champion?.team?.color ? { boxShadow: `inset 6px 0 0 ${champion.team.color}` } : undefined}
@@ -117,7 +117,7 @@ function BracketBoard({ event, matches }: { event: SportEvent & { sport: Sport |
             {/* ชิงอันดับ 3 อยู่ใต้รอบชิงชนะเลิศ */}
             <div />
             <div />
-            <div className="pt-2">
+            <div className="animate-rise pt-2 [animation-delay:500ms]">
               <p className="mb-1.5 text-xs font-bold tracking-wide text-brand-100">
                 ชิงอันดับ 3{third?.best_of ? ` [BO${third.best_of}]` : ""}
               </p>
@@ -181,7 +181,13 @@ function MatchTile({ match, no, big, loserSlots }: { match?: MatchWithDetails; n
                 p?.is_winner ? "bg-brand-800 text-white" : "bg-stone-100 text-stone-700"
               }`}
             >
-              {showScore && p ? p.score : ""}
+              {showScore && p ? (
+                <span key={p.score} className={`inline-block ${match?.status === "live" ? "animate-pop" : ""}`}>
+                  {p.score}
+                </span>
+              ) : (
+                ""
+              )}
             </span>
           </div>
         );

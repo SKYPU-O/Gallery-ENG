@@ -81,8 +81,10 @@ export function MatchView() {
               ) : (
                 <div key={`score-${i}`} className="text-center">
                   {showScore ? (
-                    <p className={`text-5xl font-extrabold tabular-nums ${match.status === "live" ? "text-white" : ""}`}>
-                      {match.participants[0].score} : {match.participants[1].score}
+                    <p className={`font-display text-5xl font-bold tabular-nums ${match.status === "live" ? "text-white" : ""}`}>
+                      <span key={`a${match.participants[0].score}`} className="inline-block animate-pop">{match.participants[0].score}</span>
+                      {" : "}
+                      <span key={`b${match.participants[1].score}`} className="inline-block animate-pop">{match.participants[1].score}</span>
                     </p>
                   ) : (
                     <p className="text-2xl font-bold text-brand-200">VS</p>

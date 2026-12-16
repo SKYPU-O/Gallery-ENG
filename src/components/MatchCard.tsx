@@ -12,8 +12,10 @@ const shortDate = (iso: string) =>
 export function MatchList({ matches, showDate = false }: { matches: MatchWithDetails[]; showDate?: boolean }) {
   return (
     <div className="divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200">
-      {matches.map((m) => (
-        <MatchCard key={m.id} match={m} showDate={showDate} />
+      {matches.map((m, i) => (
+        <div key={m.id} className="animate-rise" style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}>
+          <MatchCard match={m} showDate={showDate} />
+        </div>
       ))}
     </div>
   );
@@ -30,7 +32,7 @@ export function MatchCard({ match, showDate = false }: { match: MatchWithDetails
   return (
     <Link
       href={`/matches/${match.id}`}
-      className={`relative flex gap-4 px-4 py-3 transition hover:bg-stone-50 ${live ? "bg-red-50/40" : ""}`}
+      className={`relative flex gap-4 px-4 py-3 transition duration-200 hover:bg-stone-50 active:scale-[0.99] ${live ? "bg-red-50/40" : ""}`}
     >
       {live && <span className="absolute inset-y-0 left-0 w-1 bg-red-600" />}
 
@@ -80,7 +82,8 @@ export function MatchCard({ match, showDate = false }: { match: MatchWithDetails
                   </span>
                   {showScore && (
                     <span
-                      className={`min-w-6 text-right font-bold tabular-nums ${live ? "text-red-600" : lost ? "text-stone-400" : "text-stone-900"}`}
+                      key={`${match.id}-${p.team_id}-${p.score}`}
+                      className={`font-display inline-block min-w-6 text-right font-bold tabular-nums ${live ? "animate-pop text-red-600" : ""} ${live ? "text-red-600" : lost ? "text-stone-400" : "text-stone-900"}`}
                     >
                       {p.score}
                       {ranked && sport?.scoring_unit ? <span className="ml-0.5 text-xs font-normal">{sport.scoring_unit}</span> : null}

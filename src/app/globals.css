@@ -2,6 +2,7 @@
 
 @theme inline {
   --font-sans: var(--font-thai), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-kanit), var(--font-thai), ui-sans-serif, sans-serif;
 }
 
 /* โทนสีหลักจากโลโก้ผู้จัดการแข่งขัน (#7E0001) */
@@ -17,8 +18,57 @@
   --color-brand-800: #7e0001;
   --color-brand-900: #5e0001;
   --color-brand-950: #3b0000;
+
+  --animate-page: page-in 0.35s ease-out both;
+  --animate-rise: rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-pop: pop 0.5s ease-out;
+  --animate-grow: grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-float: float 3s ease-in-out infinite;
+  --animate-draw: draw 0.6s ease-out both;
+
+  @keyframes page-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  /* คะแนนเด้งและไฮไลต์เมื่อเปลี่ยน */
+  @keyframes pop {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.45); color: #dc2626; }
+    100% { transform: scale(1); }
+  }
+  @keyframes grow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-6px) rotate(3deg); }
+  }
+  @keyframes draw {
+    from { opacity: 0; clip-path: inset(0 100% 0 0); }
+    to { opacity: 1; clip-path: inset(0 0 0 0); }
+  }
 }
 
 body {
   font-family: var(--font-sans);
+}
+
+/* หัวข้อใช้ฟอนต์ Kanit */
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0;
+}
+
+/* ผู้ที่ตั้งค่าลดการเคลื่อนไหวในเครื่อง จะไม่เห็นแอนิเมชัน */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
