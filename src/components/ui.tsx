@@ -4,10 +4,10 @@ import { STATUS_LABEL } from "@/lib/format";
 export function StatusBadge({ status }: { status: MatchStatus }) {
   const styles: Record<MatchStatus, string> = {
     live: "bg-red-600 text-white",
-    scheduled: "bg-slate-200 text-slate-700",
+    scheduled: "bg-stone-200 text-stone-700",
     finished: "bg-emerald-100 text-emerald-800",
     postponed: "bg-amber-100 text-amber-800",
-    cancelled: "bg-slate-100 text-slate-500 line-through",
+    cancelled: "bg-stone-100 text-stone-500 line-through",
   };
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${styles[status]}`}>
@@ -32,8 +32,8 @@ export function TeamDot({ team, size = 12 }: { team: Pick<Team, "color" | "logo_
 
 export function LiveIndicator({ connected }: { connected: boolean }) {
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
-      <span className={`h-2 w-2 rounded-full ${connected ? "bg-emerald-500 animate-pulse" : "bg-slate-300"}`} />
+    <span className="inline-flex items-center gap-1.5 text-xs text-stone-500">
+      <span className={`h-2 w-2 rounded-full ${connected ? "bg-emerald-500 animate-pulse" : "bg-stone-300"}`} />
       {connected ? "อัปเดตอัตโนมัติ" : "กำลังเชื่อมต่อ…"}
     </span>
   );
@@ -43,7 +43,7 @@ export function Loading({ label = "กำลังโหลด…" }: { label?: 
   return (
     <div className="space-y-3">
       {[0, 1, 2].map((i) => (
-        <div key={i} className="h-20 animate-pulse rounded-xl bg-slate-200/70" />
+        <div key={i} className="h-16 animate-pulse rounded-2xl bg-stone-200/60" />
       ))}
       <p className="sr-only">{label}</p>
     </div>
@@ -60,7 +60,7 @@ export function ErrorBox({ message }: { message: string }) {
 
 export function Empty({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+    <div className="rounded-2xl bg-white p-6 ring-1 ring-stone-200 text-center text-sm text-stone-500">
       {children}
     </div>
   );
@@ -69,7 +69,7 @@ export function Empty({ children }: { children: React.ReactNode }) {
 export function SectionTitle({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
   return (
     <div className="mb-3 flex items-end justify-between gap-3">
-      <h2 className="border-l-4 border-brand-800 pl-2.5 text-lg font-bold text-slate-900">{children}</h2>
+      <h2 className="text-base font-bold text-stone-900">{children}</h2>
       {right}
     </div>
   );

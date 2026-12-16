@@ -1,86 +1,101 @@
 import Link from "next/link";
 import type { MatchWithDetails } from "@/lib/queries";
-import { formatDateTime, formatTime } from "@/lib/format";
-import { StatusBadge, TeamDot } from "./ui";
+import { formatTime } from "@/lib/format";
+import { STATUS_LABEL } from "@/lib/format";
+import { TeamDot } from "./ui";
 
+const TZ = "Asia/Bangkok";
+const shortDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("th-TH", { timeZone: TZ, day: "numeric", month: "short" });
+
+/** รายการแมตช์ในกล่องเดียว แบ่งแต่ละแมตช์ด้วยเส้นบาง ๆ */
+export function MatchList({ matches, showDate = false }: { matches: MatchWithDetails[]; showDate?: boolean }) {
+  return (
+    <div className="divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200">
+      {matches.map((m) => (
+        <MatchCard key={m.id} match={m} showDate={showDate} />
+      ))}
+    </div>
+  );
+}
+
+/** แถวแมตช์แบบกะทัดรัด: ซ้ายเวลา/สถานะ กลางทีม ขวาคะแนน */
 export function MatchCard({ match, showDate = false }: { match: MatchWithDetails; showDate?: boolean }) {
   const sport = match.event?.sport;
-  const headToHead = match.participants.length === 2 && match.participants.every((p) => p.result_rank == null);
-  const showScore = match.status === "live" || match.status === "finished";
+  const live = match.status === "live";
+  const showScore = live || match.status === "finished";
+  const ranked = match.participants.some((p) => p.result_rank != null) || match.participants.length > 2;
+  const list = ranked ? match.participants.slice(0, 3) : match.participants;
 
   return (
     <Link
       href={`/matches/${match.id}`}
-      className={`block rounded-xl border bg-white p-4 shadow-sm transition hover:shadow-md ${
-        match.status === "live" ? "border-red-300 ring-1 ring-red-200" : "border-slate-200"
-      }`}
+      className={`relative flex gap-4 px-4 py-3 transition hover:bg-stone-50 ${live ? "bg-red-50/40" : ""}`}
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-        <span className="font-medium text-slate-700">
-          {sport?.icon ? `${sport.icon} ` : ""}
-          {sport?.name ?? "กีฬา"} · {match.event?.name}
-          {match.event?.category ? ` (${match.event.category})` : ""}
-          {match.round ? ` · ${match.round}` : ""}
-        </span>
-        <StatusBadge status={match.status} />
+      {live && <span className="absolute inset-y-0 left-0 w-1 bg-red-600" />}
+
+      {/* เวลา / สถานะ */}
+      <div className="w-14 shrink-0 pt-0.5 text-center">
+        {live ? (
+          <span className="inline-flex items-center gap-1 text-xs font-bold text-red-600">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-600" /> สด
+          </span>
+        ) : match.status === "scheduled" ? (
+          <span className="text-sm font-bold tabular-nums text-stone-800">{formatTime(match.scheduled_at)}</span>
+        ) : (
+          <span
+            className={`text-xs font-semibold ${
+              match.status === "finished" ? "text-stone-400" : "text-amber-600"
+            } ${match.status === "cancelled" ? "line-through" : ""}`}
+          >
+            {match.status === "finished" ? "จบ" : STATUS_LABEL[match.status]}
+          </span>
+        )}
+        {showDate && match.scheduled_at && (
+          <p className="mt-0.5 text-[11px] text-stone-400">{shortDate(match.scheduled_at)}</p>
+        )}
+        {live && match.period && <p className="mt-0.5 text-[11px] text-red-500">{match.period}</p>}
       </div>
 
-      {match.participants.length === 0 ? (
-        <p className="text-sm text-slate-400">ยังไม่ระบุทีมที่แข่ง</p>
-      ) : headToHead ? (
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-          <TeamSide p={match.participants[0]} align="right" />
-          <div className="min-w-20 text-center">
-            {showScore ? (
-              <span className={`text-2xl font-extrabold tabular-nums ${match.status === "live" ? "text-red-600" : "text-slate-900"}`}>
-                {match.participants[0].score} - {match.participants[1].score}
-              </span>
-            ) : (
-              <span className="text-sm font-semibold text-slate-500">{formatTime(match.scheduled_at)}</span>
+      {/* ทีมและคะแนน */}
+      <div className="min-w-0 flex-1">
+        <p className="mb-1 truncate text-xs text-stone-500">
+          {sport?.icon ? `${sport.icon} ` : ""}
+          {match.event?.name}
+          {match.round ? ` · ${match.round}` : ""}
+          {match.stream_url && <span className="ml-1.5 font-semibold text-red-600">● ถ่ายทอดสด</span>}
+        </p>
+        {match.participants.length === 0 ? (
+          <p className="text-sm text-stone-400">ยังไม่ระบุทีม</p>
+        ) : (
+          <ul className="space-y-0.5">
+            {list.map((p, i) => {
+              const lost = match.status === "finished" && !ranked && !p.is_winner;
+              return (
+                <li key={p.team_id} className="flex items-center gap-2 text-[15px]">
+                  {ranked && <span className="w-4 text-xs font-bold tabular-nums text-stone-400">{p.result_rank ?? i + 1}</span>}
+                  <TeamDot team={p.team} size={10} />
+                  <span className={`flex-1 truncate ${p.is_winner || p.result_rank === 1 ? "font-bold" : ""} ${lost ? "text-stone-400" : ""}`}>
+                    {p.team?.name}
+                  </span>
+                  {showScore && (
+                    <span
+                      className={`min-w-6 text-right font-bold tabular-nums ${live ? "text-red-600" : lost ? "text-stone-400" : "text-stone-900"}`}
+                    >
+                      {p.score}
+                      {ranked && sport?.scoring_unit ? <span className="ml-0.5 text-xs font-normal">{sport.scoring_unit}</span> : null}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+            {ranked && match.participants.length > 3 && (
+              <li className="pl-6 text-xs text-stone-400">และอีก {match.participants.length - 3} สี</li>
             )}
-          </div>
-          <TeamSide p={match.participants[1]} align="left" />
-        </div>
-      ) : (
-        <ol className="space-y-1">
-          {match.participants.slice(0, 5).map((p, i) => (
-            <li key={p.team_id} className="flex items-center gap-2 text-sm">
-              <span className="w-6 text-right font-semibold tabular-nums text-slate-400">{p.result_rank ?? i + 1}</span>
-              <TeamDot team={p.team} size={10} />
-              <span className={`flex-1 truncate ${p.is_winner || p.result_rank === 1 ? "font-bold" : ""}`}>{p.team?.name}</span>
-              {showScore && (
-                <span className="tabular-nums font-semibold">
-                  {p.score} {sport?.scoring_unit ?? ""}
-                </span>
-              )}
-            </li>
-          ))}
-          {match.participants.length > 5 && (
-            <li className="pl-8 text-xs text-slate-400">และอีก {match.participants.length - 5} ทีม</li>
-          )}
-        </ol>
-      )}
-
-      <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
-        {showDate && <span>🗓 {formatDateTime(match.scheduled_at)}</span>}
-        {!showDate && showScore && <span>🕒 {formatTime(match.scheduled_at)}</span>}
-        {match.venue && <span>📍 {match.venue}</span>}
-        {match.status === "live" && match.period && <span className="font-semibold text-red-600">⏱ {match.period}</span>}
-        {match.stream_url && <span className="font-semibold text-red-600">📺 มีถ่ายทอดสด</span>}
+          </ul>
+        )}
+        {match.venue && <p className="mt-1 truncate text-xs text-stone-400">{match.venue}</p>}
       </div>
     </Link>
-  );
-}
-
-function TeamSide({ p, align }: { p: MatchWithDetails["participants"][number]; align: "left" | "right" }) {
-  return (
-    <div
-      className={`flex min-w-0 items-center gap-2 ${align === "right" ? "justify-end text-right" : "flex-row-reverse justify-end text-left"} ${
-        p.is_winner ? "font-bold text-slate-900" : "text-slate-700"
-      }`}
-    >
-      <span className="truncate">{p.team?.short_name || p.team?.name}</span>
-      <TeamDot team={p.team} />
-    </div>
   );
 }

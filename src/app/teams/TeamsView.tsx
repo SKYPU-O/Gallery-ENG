@@ -17,7 +17,7 @@ export function TeamsView() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold">ทีม</h1>
-        <p className="text-sm text-slate-500">ทีมที่เข้าร่วมการแข่งขันและสมาชิกในทีม</p>
+        <p className="text-sm text-stone-500">ทีมที่เข้าร่วมการแข่งขันและสมาชิกในทีม</p>
       </div>
       {error && <ErrorBox message={error} />}
       {loading ? (
@@ -30,13 +30,13 @@ export function TeamsView() {
             <Link
               key={t.id}
               href={`/teams/${t.id}`}
-              className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 hover:shadow-md"
+              className="flex items-center gap-3 rounded-xl border border-stone-200 bg-white p-4 hover:shadow-md"
               style={{ borderLeft: `6px solid ${t.color ?? "#94a3b8"}` }}
             >
               <TeamDot team={t} size={18} />
               <div>
                 <p className="font-bold">{t.name}</p>
-                <p className="text-xs text-slate-500">สมาชิก {t.athletes[0]?.count ?? 0} คน</p>
+                <p className="text-xs text-stone-500">สมาชิก {t.athletes[0]?.count ?? 0} คน</p>
               </div>
             </Link>
           ))}

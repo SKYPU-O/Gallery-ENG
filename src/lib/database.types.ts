@@ -72,6 +72,7 @@ export type Match = {
   stream_url: string | null;
   bracket_round: number | null;
   bracket_slot: number | null;
+  best_of: number | null;
   scheduled_at: string | null;
   started_at: string | null;
   ended_at: string | null;

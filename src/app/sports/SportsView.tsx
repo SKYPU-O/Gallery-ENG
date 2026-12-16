@@ -25,16 +25,16 @@ export function SportsView() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold">รายการแข่งขัน</h1>
-        <p className="text-sm text-slate-500">ชนิดกีฬาและรายการที่แข่งขันทั้งหมด</p>
+        <p className="text-sm text-stone-500">ชนิดกีฬาและรายการที่แข่งขันทั้งหมด</p>
       </div>
 
       {data && data.tournaments.length > 0 && (
         <div className="grid gap-3 sm:grid-cols-2">
           {data.tournaments.map((t) => (
-            <div key={t.id} className="rounded-xl border border-slate-200 bg-white p-4">
+            <div key={t.id} className="rounded-xl border border-stone-200 bg-white p-4">
               <p className="font-bold">{t.name}</p>
-              {t.description && <p className="mt-1 text-sm text-slate-600">{t.description}</p>}
-              <p className="mt-2 text-xs text-slate-500">
+              {t.description && <p className="mt-1 text-sm text-stone-600">{t.description}</p>}
+              <p className="mt-2 text-xs text-stone-500">
                 {t.location && <>📍 {t.location} · </>}
                 {t.start_date && <>🗓 {t.start_date}</>}
                 {t.end_date && t.end_date !== t.start_date && <> ถึง {t.end_date}</>}
@@ -52,19 +52,19 @@ export function SportsView() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           {data!.sports.map((s) => (
-            <section key={s.id} className="rounded-xl border border-slate-200 bg-white p-4">
+            <section key={s.id} className="rounded-xl border border-stone-200 bg-white p-4">
               <Link href={`/sports/${s.id}`} className="text-lg font-bold hover:text-brand-700">
                 {s.icon} {s.name}
               </Link>
               {s.events.length === 0 ? (
-                <p className="mt-2 text-sm text-slate-400">ยังไม่มีรายการ</p>
+                <p className="mt-2 text-sm text-stone-400">ยังไม่มีรายการ</p>
               ) : (
-                <ul className="mt-2 divide-y divide-slate-100">
+                <ul className="mt-2 divide-y divide-stone-100">
                   {s.events.map((e) => (
                     <li key={e.id}>
                       <Link href={`/events/${e.id}`} className="flex justify-between py-2 text-sm hover:text-brand-700">
                         <span>{e.name}</span>
-                        {e.category && <span className="text-slate-400">{e.category}</span>}
+                        {e.category && <span className="text-stone-400">{e.category}</span>}
                       </Link>
                     </li>
                   ))}

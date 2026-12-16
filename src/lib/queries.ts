@@ -12,7 +12,7 @@ export type MatchWithDetails = Match & {
 };
 
 export const MATCH_SELECT = `
-  id, event_id, status, round, venue, period, notes, stream_url, bracket_round, bracket_slot, scheduled_at, started_at, ended_at, created_at, updated_at,
+  id, event_id, status, round, venue, period, notes, stream_url, bracket_round, bracket_slot, best_of, scheduled_at, started_at, ended_at, created_at, updated_at,
   event:events ( id, name, category, sport_id, has_bracket,
     sport:sports ( id, name, icon, scoring_unit ),
     tournament:tournaments ( id, name ) ),

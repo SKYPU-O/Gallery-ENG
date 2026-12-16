@@ -6,7 +6,7 @@ import { useLiveQuery, useQuery } from "@/hooks/useLiveQuery";
 import { supabase } from "@/lib/supabase";
 import { MATCH_SELECT, sortParticipants, type MatchWithDetails } from "@/lib/queries";
 import type { Athlete, Sport, SportEvent, Team } from "@/lib/database.types";
-import { MatchCard } from "@/components/MatchCard";
+import { MatchList } from "@/components/MatchCard";
 import { RosterList, type RosterRow } from "@/components/RosterList";
 import { Empty, ErrorBox, LiveIndicator, Loading, SectionTitle, TeamDot } from "@/components/ui";
 
@@ -65,9 +65,9 @@ export function TeamView() {
       <div className="flex items-center gap-3 rounded-2xl bg-white p-5 shadow-sm" style={{ borderLeft: `8px solid ${team.color ?? "#94a3b8"}` }}>
         <TeamDot team={team} size={24} />
         <div>
-          <Link href="/teams" className="text-sm text-slate-500 hover:underline">← ทีมทั้งหมด</Link>
+          <Link href="/teams" className="text-sm text-stone-500 hover:underline">← ทีมทั้งหมด</Link>
           <h1 className="text-2xl font-extrabold">{team.name}</h1>
-          <p className="text-sm text-slate-500">สมาชิก {athletes.length} คน · ลงแข่ง {byEvent.size} รายการ</p>
+          <p className="text-sm text-stone-500">สมาชิก {athletes.length} คน · ลงแข่ง {byEvent.size} รายการ</p>
         </div>
       </div>
 
@@ -78,7 +78,7 @@ export function TeamView() {
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             {[...byEvent.entries()].map(([eventId, g]) => (
-              <div key={eventId} className="rounded-xl border border-slate-200 bg-white p-4">
+              <div key={eventId} className="rounded-xl border border-stone-200 bg-white p-4">
                 <Link href={`/events/${eventId}`} className="font-bold hover:text-brand-700">
                   {g.event?.sport?.icon} {g.event?.sport?.name} · {g.event?.name}
                   {g.event?.category ? ` (${g.event.category})` : ""}
@@ -95,9 +95,9 @@ export function TeamView() {
           <SectionTitle>สมาชิกทั้งหมด</SectionTitle>
           <div className="flex flex-wrap gap-2">
             {athletes.map((a) => (
-              <span key={a.id} className="rounded-full border border-slate-200 bg-white px-3 py-1 text-sm">
+              <span key={a.id} className="rounded-full border border-stone-200 bg-white px-3 py-1 text-sm">
                 {a.full_name}
-                {a.nickname && <span className="text-slate-400"> ({a.nickname})</span>}
+                {a.nickname && <span className="text-stone-400"> ({a.nickname})</span>}
               </span>
             ))}
           </div>
@@ -112,11 +112,7 @@ export function TeamView() {
         ) : matches.data!.length === 0 ? (
           <Empty>ยังไม่มีการแข่งขัน</Empty>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {matches.data!.map((m) => (
-              <MatchCard key={m.id} match={m} showDate />
-            ))}
-          </div>
+          <MatchList matches={matches.data!} showDate />
         )}
       </section>
     </div>

@@ -5,9 +5,13 @@ import { useLiveQuery } from "@/hooks/useLiveQuery";
 import { supabase } from "@/lib/supabase";
 import { MATCH_SELECT, sortParticipants, type MatchWithDetails } from "@/lib/queries";
 import type { Sport, SportEvent } from "@/lib/database.types";
-import { bracketLabel } from "@/lib/bracket";
-import { formatDateTime } from "@/lib/format";
-import { Empty, ErrorBox, LiveIndicator, Loading, SectionTitle, StatusBadge, TeamDot } from "@/components/ui";
+import { Empty, ErrorBox, LiveIndicator, Loading } from "@/components/ui";
+
+const TZ = "Asia/Bangkok";
+const shortDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("th-TH", { timeZone: TZ, day: "numeric", month: "short" });
+const shortTime = (iso: string) =>
+  new Date(iso).toLocaleTimeString("th-TH", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
 
 async function load() {
   const { data: events, error } = await supabase
@@ -33,93 +37,163 @@ export function BracketView() {
   if (loading) return <Loading />;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold">สายการแข่งขัน E-SPORT</h1>
-          <p className="text-sm text-slate-500">รอบน็อกเอาต์ ผู้ชนะเข้ารอบชิงชนะเลิศ ผู้แพ้ชิงอันดับ 3</p>
+          <h1 className="text-2xl font-extrabold tracking-tight">สายการแข่งขัน E-SPORT</h1>
+          <p className="text-sm text-stone-500">ผู้ชนะรอบรองชนะเลิศเข้าชิงชนะเลิศ ผู้แพ้ชิงอันดับ 3</p>
         </div>
         <LiveIndicator connected={connected} />
       </div>
 
       {data!.events.length === 0 && <Empty>ยังไม่มีรายการที่แข่งแบบน็อกเอาต์</Empty>}
 
-      {data!.events.map((ev) => {
-        const ms = data!.matches.filter((m) => m.event_id === ev.id);
-        const find = (r: number, s: number) => ms.find((m) => m.bracket_round === r && m.bracket_slot === s);
-        const champion = find(2, 1)?.status === "finished" ? find(2, 1)!.participants.find((p) => p.is_winner) : undefined;
-        return (
-          <section key={ev.id}>
-            <SectionTitle>
-              {ev.sport?.icon} {ev.name}
-            </SectionTitle>
-            {ms.length === 0 ? (
-              <Empty>ยังไม่ได้จัดสายการแข่งขัน</Empty>
-            ) : (
-              <div className="overflow-x-auto">
-                <div className="grid min-w-[640px] grid-cols-[1fr_2.5rem_1fr_1fr] items-center gap-y-4">
-                  <div className="space-y-6">
-                    <BracketBox match={find(1, 1)} label={bracketLabel(1, 1)} />
-                    <BracketBox match={find(1, 2)} label={bracketLabel(1, 2)} />
-                  </div>
-                  <Connector />
-                  <div className="space-y-6">
-                    <BracketBox match={find(2, 1)} label={bracketLabel(2, 1)} highlight />
-                    <BracketBox match={find(2, 2)} label={bracketLabel(2, 2)} />
-                  </div>
-                  <div className="flex flex-col items-center justify-center text-center">
-                    <span className="text-5xl">🏆</span>
-                    <p className="mt-2 text-sm text-slate-500">แชมป์</p>
-                    {champion ? (
-                      <p className="mt-1 flex items-center gap-2 text-lg font-extrabold text-brand-800">
-                        <TeamDot team={champion.team} /> {champion.team?.name}
-                      </p>
-                    ) : (
-                      <p className="mt-1 text-sm text-slate-400">รอผลรอบชิงชนะเลิศ</p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
-          </section>
-        );
-      })}
+      {data!.events.map((ev) => (
+        <BracketBoard key={ev.id} event={ev} matches={data!.matches.filter((m) => m.event_id === ev.id)} />
+      ))}
     </div>
   );
 }
 
-function Connector() {
+function BracketBoard({ event, matches }: { event: SportEvent & { sport: Sport | null }; matches: MatchWithDetails[] }) {
+  const find = (r: number, s: number) => matches.find((m) => m.bracket_round === r && m.bracket_slot === s);
+  const semi1 = find(1, 1);
+  const semi2 = find(1, 2);
+  const final = find(2, 1);
+  const third = find(2, 2);
+  const champion = final?.status === "finished" ? final.participants.find((p) => p.is_winner) : undefined;
+
   return (
-    <div className="flex h-full flex-col justify-center" aria-hidden>
-      <div className="h-1/2 border-y-2 border-r-2 border-brand-200" />
+    <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-brand-950 via-brand-900 to-brand-700 text-white shadow-lg">
+      {/* หัวสาย */}
+      <div className="flex flex-wrap items-end justify-between gap-2 px-6 pt-6">
+        <div>
+          <p className="text-xs font-semibold tracking-[0.3em] text-brand-200">{event.sport?.name ?? "E-SPORT"}</p>
+          <h2 className="text-3xl font-black tracking-tight">{event.name}</h2>
+        </div>
+        <p className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">สายการแข่งขัน 4 สี</p>
+      </div>
+      {matches.length > 0 && <p className="px-6 pt-2 text-xs text-brand-200 sm:hidden">เลื่อนซ้าย-ขวาเพื่อดูสายทั้งหมด →</p>}
+
+      {matches.length === 0 ? (
+        <p className="px-6 pt-4 pb-8 text-sm text-brand-100">ยังไม่ได้จัดสายการแข่งขัน</p>
+      ) : (
+        <div className="overflow-x-auto px-6 pt-5 pb-7">
+          <div className="grid min-w-[720px] grid-cols-[1fr_2.5rem_1fr_2.5rem_0.85fr] gap-y-2">
+            {/* หัวคอลัมน์ */}
+            <RoundHeader title="รอบรองชนะเลิศ" bestOf={semi1?.best_of ?? semi2?.best_of} />
+            <div />
+            <RoundHeader title="รอบชิงชนะเลิศ" bestOf={final?.best_of} highlight />
+            <div />
+            <RoundHeader title="แชมป์" />
+
+            {/* รองชนะเลิศ: สองแมตช์ จุดกึ่งกลางอยู่ที่ 25% และ 75% ของความสูง */}
+            <div className="flex flex-col">
+              <div className="flex flex-1 items-center py-3"><MatchTile match={semi1} no={1} /></div>
+              <div className="flex flex-1 items-center py-3"><MatchTile match={semi2} no={2} /></div>
+            </div>
+            <div className="relative" aria-hidden>
+              <span className="absolute top-1/4 left-0 h-1/2 w-1/2 rounded-r-md border-y-2 border-r-2 border-white/40" />
+              <span className="absolute top-1/2 right-0 w-1/2 border-t-2 border-white/40" />
+            </div>
+            <div className="flex items-center"><MatchTile match={final} no={4} big /></div>
+            <div className="relative" aria-hidden>
+              <span className="absolute top-1/2 inset-x-0 border-t-2 border-amber-300/70" />
+            </div>
+            <div className="flex flex-col items-center justify-center text-center">
+              <div className="text-6xl drop-shadow-lg">🏆</div>
+              <div
+                className="mt-3 w-full rounded-xl border-2 border-amber-300/80 bg-white/10 px-3 py-3"
+                style={champion?.team?.color ? { boxShadow: `inset 6px 0 0 ${champion.team.color}` } : undefined}
+              >
+                {champion ? (
+                  <p className="text-lg font-black">{champion.team?.name}</p>
+                ) : (
+                  <p className="text-sm font-semibold text-brand-100">ผู้ชนะแมตช์ 4</p>
+                )}
+              </div>
+            </div>
+
+            {/* ชิงอันดับ 3 อยู่ใต้รอบชิงชนะเลิศ */}
+            <div />
+            <div />
+            <div className="pt-2">
+              <p className="mb-1.5 text-xs font-bold tracking-wide text-brand-100">
+                ชิงอันดับ 3{third?.best_of ? ` [BO${third.best_of}]` : ""}
+              </p>
+              <MatchTile match={third} no={3} loserSlots />
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function RoundHeader({ title, bestOf, highlight }: { title: string; bestOf?: number | null; highlight?: boolean }) {
+  return (
+    <div>
+      <span
+        className={`inline-flex items-center gap-2 rounded-md px-2.5 py-1 text-xs font-extrabold tracking-wide ${
+          highlight ? "bg-amber-300 text-brand-950" : "bg-white text-brand-900"
+        }`}
+      >
+        {title}
+        {bestOf ? <span className="opacity-70">[BO{bestOf}]</span> : null}
+      </span>
     </div>
   );
 }
 
-function BracketBox({ match, label, highlight }: { match?: MatchWithDetails; label: string; highlight?: boolean }) {
-  const inner = (
-    <div
-      className={`rounded-xl border bg-white p-3 shadow-sm ${
-        match?.status === "live" ? "border-red-300 ring-1 ring-red-200" : highlight ? "border-brand-300" : "border-slate-200"
-      }`}
-    >
-      <div className="mb-2 flex items-center justify-between gap-2 text-xs">
-        <span className="font-semibold text-slate-600">{label}</span>
-        {match && <StatusBadge status={match.status} />}
+function MatchTile({ match, no, big, loserSlots }: { match?: MatchWithDetails; no: number; big?: boolean; loserSlots?: boolean }) {
+  const showScore = match && (match.status === "live" || match.status === "finished");
+  const placeholder = (side: number) => (loserSlots ? `ผู้แพ้แมตช์ ${side}` : `ผู้ชนะแมตช์ ${side}`);
+
+  const tile = (
+    <div className={`w-full overflow-hidden rounded-lg bg-white text-stone-900 shadow-md ${match?.status === "live" ? "ring-2 ring-red-400" : ""}`}>
+      <div className="flex items-center justify-between gap-2 bg-stone-900 px-2.5 py-1 text-[11px] font-bold tracking-wide text-white">
+        <span>MATCH {no}</span>
+        <span className="font-medium text-stone-300">
+          {match?.status === "live" ? (
+            <span className="text-red-300">● LIVE</span>
+          ) : match?.scheduled_at ? (
+            `${shortDate(match.scheduled_at)} · ${shortTime(match.scheduled_at)}`
+          ) : (
+            ""
+          )}
+        </span>
       </div>
-      {[0, 1].map((i) => {
-        const p = match?.participants.find((x) => x.side === i + 1) ?? match?.participants[i];
-        const show = match && (match.status === "live" || match.status === "finished");
+      {[1, 2].map((side) => {
+        const p = match?.participants.find((x) => x.side === side) ?? match?.participants[side - 1];
+        const lost = showScore && match?.status === "finished" && p && !p.is_winner;
         return (
-          <div key={i} className={`flex items-center gap-2 py-1 text-sm ${p?.is_winner ? "font-bold" : ""}`}>
-            {p ? <TeamDot team={p.team} size={10} /> : <span className="h-2.5 w-2.5 rounded-full border border-dashed border-slate-300" />}
-            <span className={`flex-1 truncate ${p ? "" : "text-slate-400"}`}>{p?.team?.name ?? "รอผู้ชนะ"}</span>
-            {show && p && <span className="tabular-nums">{p.score}</span>}
+          <div key={side} className={`flex items-stretch border-t border-stone-200 first:border-t-0 ${big ? "h-11" : "h-9"}`}>
+            <span className="w-1.5 shrink-0" style={{ background: p?.team?.color ?? "#d6d3d1" }} />
+            <span
+              className={`flex flex-1 items-center truncate px-2.5 text-sm ${p ? "font-bold" : "font-medium text-stone-400"} ${
+                lost ? "text-stone-400" : ""
+              } ${big ? "text-base" : ""}`}
+            >
+              {p?.team?.name ?? placeholder(side)}
+            </span>
+            <span
+              className={`grid w-10 place-items-center text-base font-black tabular-nums ${
+                p?.is_winner ? "bg-brand-800 text-white" : "bg-stone-100 text-stone-700"
+              }`}
+            >
+              {showScore && p ? p.score : ""}
+            </span>
           </div>
         );
       })}
-      {match?.scheduled_at && <p className="mt-1 text-xs text-slate-400">{formatDateTime(match.scheduled_at)}</p>}
     </div>
   );
-  return match ? <Link href={`/matches/${match.id}`} className="block hover:opacity-90">{inner}</Link> : inner;
+  return match ? (
+    <Link href={`/matches/${match.id}`} className="block w-full transition hover:-translate-y-0.5">
+      {tile}
+    </Link>
+  ) : (
+    tile
+  );
 }
+

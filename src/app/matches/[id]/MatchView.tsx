@@ -52,7 +52,7 @@ export function MatchView() {
   return (
     <div className="space-y-8">
       <div>
-        <Link href={`/events/${match.event_id}`} className="text-sm text-slate-500 hover:underline">
+        <Link href={`/events/${match.event_id}`} className="text-sm text-stone-500 hover:underline">
           ← {sport?.icon} {sport?.name} · {match.event?.name}
           {match.event?.category ? ` (${match.event.category})` : ""}
         </Link>
@@ -123,15 +123,15 @@ export function MatchView() {
         ) : (
           <ol className="space-y-2">
             {timeline.map((e) => (
-              <li key={e.id} className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 text-sm">
-                <span className="w-12 shrink-0 text-right font-bold tabular-nums text-slate-500">{e.minute ?? ""}</span>
+              <li key={e.id} className="flex items-start gap-3 rounded-xl border border-stone-200 bg-white p-3 text-sm">
+                <span className="w-12 shrink-0 text-right font-bold tabular-nums text-stone-500">{e.minute ?? ""}</span>
                 <span className="mt-1"><TeamDot team={e.team ? { ...e.team, logo_url: null } : null} size={10} /></span>
                 <div className="flex-1">
                   <p className="font-semibold">
                     {e.event_type}
                     {e.points != null && e.points !== 0 && <span className="ml-1 text-emerald-700">+{e.points}</span>}
                   </p>
-                  <p className="text-slate-600">
+                  <p className="text-stone-600">
                     {[e.athlete?.full_name, e.team?.name].filter(Boolean).join(" · ")}
                     {e.description && <> — {e.description}</>}
                   </p>
@@ -150,7 +150,7 @@ export function MatchView() {
               const players = roster.filter((r) => r.team_id === p.team_id);
               if (!players.length) return null;
               return (
-                <div key={p.team_id} className="rounded-xl border border-slate-200 bg-white p-4">
+                <div key={p.team_id} className="rounded-xl border border-stone-200 bg-white p-4">
                   <p className="flex items-center gap-2 font-bold">
                     <TeamDot team={p.team} /> {p.team?.name}
                   </p>

@@ -122,19 +122,38 @@ function Login() {
 }
 
 function MatchEditorList() {
+  const [showFinished, setShowFinished] = useState(false);
   const { data, error, loading, connected } = useLiveQuery(
-    () => fetchMatches({ status: ["live", "scheduled", "postponed"] }),
-    "admin",
+    () =>
+      showFinished
+        ? fetchMatches({ status: ["finished", "cancelled"], ascending: false, limit: 50 })
+        : fetchMatches({ status: ["live", "scheduled", "postponed"] }),
+    `admin-${showFinished}`,
   );
   return (
     <div className="space-y-4">
       <NewMatchForm />
-      <div className="flex justify-end"><LiveIndicator connected={connected} /></div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex gap-1 rounded-full bg-white p-1 text-sm ring-1 ring-slate-200">
+          <button onClick={() => setShowFinished(false)} className={`rounded-full px-3 py-1 ${!showFinished ? "bg-brand-800 font-semibold text-white" : ""}`}>
+            กำลังแข่ง / รอแข่ง
+          </button>
+          <button onClick={() => setShowFinished(true)} className={`rounded-full px-3 py-1 ${showFinished ? "bg-brand-800 font-semibold text-white" : ""}`}>
+            จบแล้ว (แก้ไขผล)
+          </button>
+        </div>
+        <LiveIndicator connected={connected} />
+      </div>
+      {showFinished && (
+        <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          แก้คะแนนแล้วกด &quot;จบการแข่งขัน&quot; อีกครั้งเพื่อคำนวณผู้ชนะใหม่ หรือกด &quot;กำลังแข่ง&quot; เพื่อเปิดแมตช์กลับมาแข่งต่อ
+        </p>
+      )}
       {error && <ErrorBox message={error} />}
       {loading ? (
         <Loading />
       ) : data!.length === 0 ? (
-        <Empty>ไม่มีแมตช์ที่กำลังแข่งหรือรอแข่ง กดปุ่มเพิ่มแมตช์ใหม่ด้านบนเพื่อสร้างแมตช์</Empty>
+        <Empty>{showFinished ? "ยังไม่มีแมตช์ที่จบแล้ว" : "ไม่มีแมตช์ที่กำลังแข่งหรือรอแข่ง กดปุ่มเพิ่มแมตช์ใหม่ด้านบนเพื่อสร้างแมตช์"}</Empty>
       ) : (
         data!.map((m) => <MatchEditor key={m.id} match={m} />)
       )}
@@ -261,10 +280,10 @@ function MatchEditor({ match }: { match: MatchWithDetails }) {
 
       <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
         {(["live", "finished", "postponed", "scheduled"] as MatchStatus[])
-          .filter((s) => s !== match.status)
+          .filter((s) => s !== match.status || s === "finished")
           .map((s) => (
             <button key={s} onClick={() => setStatus(s)} className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${s === "live" ? "bg-red-600 text-white" : s === "finished" ? "bg-emerald-600 text-white" : "border border-slate-300"}`}>
-              {s === "live" ? "เริ่มแข่ง / กำลังแข่ง" : s === "finished" ? "จบการแข่งขัน" : STATUS_LABEL[s]}
+              {s === "live" ? "เริ่มแข่ง / กำลังแข่ง" : s === "finished" ? (match.status === "finished" ? "บันทึกผลใหม่" : "จบการแข่งขัน") : STATUS_LABEL[s]}
             </button>
           ))}
         <form
@@ -296,6 +315,21 @@ function MatchEditor({ match }: { match: MatchWithDetails }) {
         <input value={venue} onChange={(e) => setVenue(e.target.value)} placeholder="สนาม" className="w-40 rounded-lg border border-slate-300 px-2 py-1.5 text-sm" />
         <button className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm">บันทึกเวลา/สนาม</button>
       </form>
+
+      {match.bracket_round != null && (
+        <div className="mt-3 flex items-center gap-2 text-sm">
+          <span>รูปแบบ</span>
+          {[1, 3, 5].map((n) => (
+            <button
+              key={n}
+              onClick={() => run(supabase.from("matches").update({ best_of: n }).eq("id", match.id))}
+              className={`rounded-lg px-3 py-1.5 font-semibold ${match.best_of === n ? "bg-brand-800 text-white" : "border border-slate-300"}`}
+            >
+              BO{n}
+            </button>
+          ))}
+        </div>
+      )}
 
       <form
         className="mt-3 flex items-center gap-2"

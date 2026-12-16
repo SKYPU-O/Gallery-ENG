@@ -21,7 +21,7 @@ export function StandingsView() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold">ตารางคะแนน</h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-stone-500">
             คะแนนแต่ละสี แยกตามกีฬาและรายการ (ชนะ {POINTS.win} คะแนน เสมอ {POINTS.draw} คะแนน นับเฉพาะแมตช์ที่จบแล้ว)
           </p>
         </div>
@@ -38,15 +38,15 @@ export function StandingsView() {
               {overall.map((r, i) => (
                 <div
                   key={r.team.id}
-                  className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200"
+                  className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-stone-200"
                   style={{ borderTop: `6px solid ${r.team.color ?? "#94a3b8"}` }}
                 >
-                  <p className="text-xs font-semibold text-slate-400">อันดับ {i + 1}</p>
+                  <p className="text-xs font-semibold text-stone-400">อันดับ {i + 1}</p>
                   <p className="mt-1 flex items-center gap-2 font-bold">
                     <TeamDot team={r.team} /> {r.team.name}
                   </p>
                   <p className="mt-2 text-3xl font-extrabold tabular-nums text-brand-800">{r.points}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-stone-500">
                     ชนะ {r.wins} · เสมอ {r.draws} · แพ้ {r.losses}
                   </p>
                 </div>
@@ -56,7 +56,7 @@ export function StandingsView() {
 
           <section>
             <SectionTitle>คะแนนรวมแยกตามกีฬา</SectionTitle>
-            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
               <table className="w-full text-sm">
                 <thead className="bg-brand-50 text-brand-900">
                   <tr>
@@ -71,7 +71,7 @@ export function StandingsView() {
                 </thead>
                 <tbody>
                   {overall.map((r) => (
-                    <tr key={r.team.id} className="border-t border-slate-100">
+                    <tr key={r.team.id} className="border-t border-stone-100">
                       <td className="px-3 py-2">
                         <span className="flex items-center gap-2 font-semibold">
                           <TeamDot team={r.team} /> {r.team.name}
@@ -127,7 +127,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
     <button
       onClick={onClick}
       className={`rounded-full border px-3 py-1 text-sm transition ${
-        active ? "border-brand-800 bg-brand-800 text-white" : "border-slate-300 bg-white text-slate-700 hover:border-brand-400"
+        active ? "border-brand-800 bg-brand-800 text-white" : "border-stone-300 bg-white text-stone-700 hover:border-brand-400"
       }`}
     >
       {children}

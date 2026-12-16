@@ -65,7 +65,7 @@ export function StatsView() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold">สถิตินักกีฬา</h1>
-          <p className="text-sm text-slate-500">อันดับนักกีฬาที่ทำแต้มมากที่สุดในแต่ละกีฬา นับจากเหตุการณ์ที่บันทึกในแต่ละแมตช์</p>
+          <p className="text-sm text-stone-500">อันดับนักกีฬาที่ทำแต้มมากที่สุดในแต่ละกีฬา นับจากเหตุการณ์ที่บันทึกในแต่ละแมตช์</p>
         </div>
         <LiveIndicator connected={connected} />
       </div>
@@ -80,7 +80,7 @@ export function StatsView() {
                 <button
                   key={c.id}
                   onClick={() => setSportId(c.id)}
-                  className={`rounded-full border px-3 py-1 text-sm ${sportId === c.id ? "border-brand-800 bg-brand-800 text-white" : "border-slate-300 bg-white"}`}
+                  className={`rounded-full border px-3 py-1 text-sm ${sportId === c.id ? "border-brand-800 bg-brand-800 text-white" : "border-stone-300 bg-white"}`}
                 >
                   {c.label}
                 </button>
@@ -92,7 +92,7 @@ export function StatsView() {
               <SectionTitle>
                 {g.sport.icon} {g.sport.name}
               </SectionTitle>
-              <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
                 <table className="w-full text-sm">
                   <thead className="bg-brand-50 text-brand-900">
                     <tr>
@@ -105,18 +105,18 @@ export function StatsView() {
                   </thead>
                   <tbody>
                     {g.leaders.map((l, i) => (
-                      <tr key={l.athlete.id} className={`border-t border-slate-100 ${i === 0 ? "bg-amber-50/60" : ""}`}>
-                        <td className="px-3 py-2 font-bold text-slate-400">{i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : i + 1}</td>
+                      <tr key={l.athlete.id} className={`border-t border-stone-100 ${i === 0 ? "bg-amber-50/60" : ""}`}>
+                        <td className="px-3 py-2 font-bold text-stone-400">{i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : i + 1}</td>
                         <td className="px-3 py-2 font-semibold">
                           {l.athlete.full_name}
-                          {l.athlete.nickname && <span className="font-normal text-slate-400"> ({l.athlete.nickname})</span>}
+                          {l.athlete.nickname && <span className="font-normal text-stone-400"> ({l.athlete.nickname})</span>}
                         </td>
                         <td className="px-3 py-2">
                           <span className="flex items-center gap-1.5">
                             <TeamDot team={l.team} size={10} /> {l.team?.name}
                           </span>
                         </td>
-                        <td className="px-3 py-2 text-slate-600">
+                        <td className="px-3 py-2 text-stone-600">
                           {[...l.byType.entries()].map(([t, n]) => `${t} ${n}`).join(" · ")}
                         </td>
                         <td className="px-3 py-2 text-center text-base font-extrabold tabular-nums text-brand-800">{l.points}</td>

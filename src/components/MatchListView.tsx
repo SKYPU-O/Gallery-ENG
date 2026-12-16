@@ -5,7 +5,7 @@ import { useLiveQuery } from "@/hooks/useLiveQuery";
 import { fetchMatches, type MatchWithDetails } from "@/lib/queries";
 import type { MatchStatus } from "@/lib/database.types";
 import { dayKey, formatDate } from "@/lib/format";
-import { MatchCard } from "./MatchCard";
+import { MatchList } from "./MatchCard";
 import { TeamFilter, filterByTeam } from "./TeamFilter";
 import { useMyTeam } from "@/hooks/useMyTeam";
 import { Empty, ErrorBox, LiveIndicator, Loading } from "./ui";
@@ -37,19 +37,19 @@ export function MatchListView({ title, description, statuses, ascending, emptyTe
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold">{title}</h1>
-          <p className="text-sm text-slate-500">{description}</p>
+          <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
+          <p className="text-sm text-stone-500">{description}</p>
         </div>
         <LiveIndicator connected={connected} />
       </div>
 
-      <TeamFilter />
-
-      {sports.size > 1 && (
-        <div className="flex flex-wrap gap-2">
+      <div className="space-y-2">
+        <TeamFilter />
+        {sports.size > 1 && (
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4">
           <FilterChip active={sportId === "all"} onClick={() => setSportId("all")}>
             ทุกกีฬา
           </FilterChip>
@@ -59,7 +59,8 @@ export function MatchListView({ title, description, statuses, ascending, emptyTe
             </FilterChip>
           ))}
         </div>
-      )}
+        )}
+      </div>
 
       {error && <ErrorBox message={error} />}
       {loading ? (
@@ -69,14 +70,10 @@ export function MatchListView({ title, description, statuses, ascending, emptyTe
       ) : (
         [...groups.entries()].map(([day, matches]) => (
           <section key={day}>
-            <h2 className="mb-2 text-sm font-bold text-slate-600">
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-wide text-stone-500">
               {day === "ไม่ระบุ" ? "ยังไม่กำหนดวัน" : formatDate(matches[0].scheduled_at)}
             </h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {matches.map((m) => (
-                <MatchCard key={m.id} match={m} />
-              ))}
-            </div>
+            <MatchList matches={matches} />
           </section>
         ))
       )}
@@ -88,8 +85,8 @@ function FilterChip({ active, onClick, children }: { active: boolean; onClick: (
   return (
     <button
       onClick={onClick}
-      className={`rounded-full border px-3 py-1 text-sm transition ${
-        active ? "border-brand-800 bg-brand-800 text-white" : "border-slate-300 bg-white text-slate-700 hover:border-slate-500"
+      className={`whitespace-nowrap rounded-full px-3 py-1 text-sm transition ${
+        active ? "bg-brand-800 font-semibold text-white" : "text-stone-600 hover:bg-stone-200/60"
       }`}
     >
       {children}

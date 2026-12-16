@@ -29,14 +29,14 @@ export function VenuesView() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold">แผนที่สนาม</h1>
-        <p className="text-sm text-slate-500">สถานที่แข่งขันของแต่ละกีฬา</p>
+        <p className="text-sm text-stone-500">สถานที่แข่งขันของแต่ละกีฬา</p>
       </div>
       {data!.length === 0 ? (
         <Empty>ยังไม่มีข้อมูลสนาม</Empty>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           {data!.map((v) => (
-            <article key={v.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <article key={v.id} className="overflow-hidden rounded-2xl border border-stone-200 bg-white">
               {v.map_url && embeddable(v.map_url) ? (
                 <iframe src={v.map_url} title={v.name} className="aspect-video w-full" loading="lazy" />
               ) : v.image_url ? (
@@ -45,7 +45,7 @@ export function VenuesView() {
               ) : null}
               <div className="p-4">
                 <h2 className="text-lg font-bold">📍 {v.name}</h2>
-                {v.description && <p className="mt-1 whitespace-pre-wrap text-sm text-slate-600">{v.description}</p>}
+                {v.description && <p className="mt-1 whitespace-pre-wrap text-sm text-stone-600">{v.description}</p>}
                 <div className="mt-3 flex flex-wrap gap-2">
                   {v.map_url && (
                     <a href={v.map_url} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-brand-800 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-700">
@@ -53,7 +53,7 @@ export function VenuesView() {
                     </a>
                   )}
                   {v.image_url && v.map_url && embeddable(v.map_url) && (
-                    <a href={v.image_url} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+                    <a href={v.image_url} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-stone-300 px-3 py-1.5 text-sm">
                       ดูแผนผัง ↗
                     </a>
                   )}

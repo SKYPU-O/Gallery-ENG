@@ -5,7 +5,6 @@ import { useMyTeam } from "@/hooks/useMyTeam";
 import { supabase } from "@/lib/supabase";
 import type { Team } from "@/lib/database.types";
 import type { MatchWithDetails } from "@/lib/queries";
-import { TeamDot } from "./ui";
 
 async function loadTeams() {
   const { data, error } = await supabase.from("teams").select("*").order("id");
@@ -13,32 +12,33 @@ async function loadTeams() {
   return data as Team[];
 }
 
-/** แถบเลือก "สีของฉัน" เพื่อดูเฉพาะแมตช์ของสีนั้น */
+/** ปุ่มเลือก "สีของฉัน" แบบกะทัดรัด เพื่อดูเฉพาะแมตช์ของสีนั้น */
 export function TeamFilter() {
   const { data: teams } = useQuery(loadTeams, "team-filter");
   const [myTeam, setMyTeam] = useMyTeam();
   if (!teams?.length) return null;
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="text-sm font-semibold text-slate-600">สีของฉัน:</span>
+    <div className="flex items-center gap-1 overflow-x-auto rounded-full bg-white p-1 ring-1 ring-stone-200">
       <button
         onClick={() => setMyTeam(null)}
-        className={`rounded-full border px-3 py-1 text-sm ${myTeam == null ? "border-brand-800 bg-brand-800 text-white" : "border-slate-300 bg-white"}`}
+        className={`whitespace-nowrap rounded-full px-3 py-1 text-sm ${myTeam == null ? "bg-stone-900 font-semibold text-white" : "text-stone-600"}`}
       >
         ทุกสี
       </button>
-      {teams.map((t) => (
-        <button
-          key={t.id}
-          onClick={() => setMyTeam(t.id)}
-          className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm ${
-            myTeam === t.id ? "border-brand-800 bg-brand-50 font-semibold text-brand-900" : "border-slate-300 bg-white"
-          }`}
-          style={myTeam === t.id ? { borderColor: t.color ?? undefined } : undefined}
-        >
-          <TeamDot team={t} size={10} /> {t.name}
-        </button>
-      ))}
+      {teams.map((t) => {
+        const on = myTeam === t.id;
+        return (
+          <button
+            key={t.id}
+            onClick={() => setMyTeam(on ? null : t.id)}
+            className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-sm ${on ? "font-semibold text-white" : "text-stone-600"}`}
+            style={on ? { background: t.color ?? "#57534e" } : undefined}
+          >
+            {!on && <span className="h-2.5 w-2.5 rounded-full" style={{ background: t.color ?? "#a8a29e" }} />}
+            {t.name}
+          </button>
+        );
+      })}
     </div>
   );
 }

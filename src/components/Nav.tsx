@@ -17,29 +17,33 @@ export function NavFallback() {
   return <LinkRow pathname="" />;
 }
 
+/** แถบเมนูหลักแบบแท็บ ขีดเส้นใต้หน้าที่เปิดอยู่ */
 function LinkRow({ pathname }: { pathname: string }) {
   return (
-    <nav className="-mx-1 flex gap-1 overflow-x-auto pb-1 text-sm">
-      {MAIN_LINKS.map((l) => (
-        <Link
-          key={l.href}
-          href={l.href}
-          className={`whitespace-nowrap rounded-full px-3 py-1.5 transition ${
-            isActive(pathname, l.href) ? "bg-white font-semibold text-brand-800" : "text-brand-100 hover:bg-white/15"
-          }`}
-        >
-          {l.label}
-        </Link>
-      ))}
+    <nav className="-mx-4 flex gap-5 overflow-x-auto px-4 text-sm">
+      {MAIN_LINKS.map((l) => {
+        const on = isActive(pathname, l.href);
+        return (
+          <Link
+            key={l.href}
+            href={l.href}
+            className={`whitespace-nowrap border-b-2 py-2.5 transition ${
+              on ? "border-brand-800 font-bold text-brand-800" : "border-transparent text-stone-500 hover:text-stone-900"
+            }`}
+          >
+            {l.label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }
 
 export function InfoLinks() {
   return (
-    <div className="hidden gap-3 text-xs text-brand-100 sm:flex">
+    <div className="hidden gap-4 text-xs text-brand-100 sm:flex">
       {INFO_LINKS.map((l) => (
-        <Link key={l.href} href={l.href} className="whitespace-nowrap hover:text-white hover:underline">
+        <Link key={l.href} href={l.href} className="whitespace-nowrap hover:text-white">
           {l.label}
         </Link>
       ))}

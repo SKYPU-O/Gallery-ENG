@@ -6,7 +6,7 @@ import { useLiveQuery, useQuery } from "@/hooks/useLiveQuery";
 import { supabase } from "@/lib/supabase";
 import { fetchMatches } from "@/lib/queries";
 import type { Sport, SportEvent } from "@/lib/database.types";
-import { MatchCard } from "@/components/MatchCard";
+import { MatchList } from "@/components/MatchCard";
 import { Empty, ErrorBox, LiveIndicator, Loading, SectionTitle } from "@/components/ui";
 
 export function SportView() {
@@ -35,13 +35,13 @@ export function SportView() {
   return (
     <div className="space-y-8">
       <div>
-        <Link href="/sports" className="text-sm text-slate-500 hover:underline">← รายการแข่งขัน</Link>
+        <Link href="/sports" className="text-sm text-stone-500 hover:underline">← รายการแข่งขัน</Link>
         <h1 className="mt-1 text-2xl font-extrabold">
           {sport.data.icon} {sport.data.name}
         </h1>
         <div className="mt-3 flex flex-wrap gap-2">
           {sport.data.events.map((e) => (
-            <Link key={e.id} href={`/events/${e.id}`} className="rounded-full border border-slate-300 bg-white px-3 py-1 text-sm hover:border-slate-500">
+            <Link key={e.id} href={`/events/${e.id}`} className="rounded-full border border-stone-300 bg-white px-3 py-1 text-sm hover:border-stone-500">
               {e.name}
               {e.category ? ` · ${e.category}` : ""}
             </Link>
@@ -62,11 +62,7 @@ export function SportView() {
           ) : s.list.length === 0 ? (
             <Empty>{s.empty}</Empty>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
-              {s.list.map((m) => (
-                <MatchCard key={m.id} match={m} showDate />
-              ))}
-            </div>
+            <MatchList matches={s.list} showDate />
           )}
         </section>
       ))}
