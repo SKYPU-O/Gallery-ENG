@@ -2,7 +2,16 @@
 
 @theme inline {
   --font-sans: var(--font-thai), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-kanit), var(--font-thai), ui-sans-serif, sans-serif;
+  --font-display: var(--font-thai), ui-sans-serif, sans-serif;
+}
+
+/* Mitr ตัวหนามาก จึงลดน้ำหนักของคลาสตัวหนาลงหนึ่งระดับให้ดูโปร่งขึ้น */
+@theme {
+  --font-weight-medium: 400;
+  --font-weight-semibold: 500;
+  --font-weight-bold: 500;
+  --font-weight-extrabold: 600;
+  --font-weight-black: 600;
 }
 
 /* ธีมแดงเลือดหมู-ดำ: เฉด 50–800 เป็นแดงเลือดหมูจากโลโก้ (#7E0001) เฉด 900–950 เป็นดำ */
@@ -56,9 +65,10 @@
 
 body {
   font-family: var(--font-sans);
+  font-weight: 300;
 }
 
-/* หัวข้อใช้ฟอนต์ Kanit */
+/* หัวข้อ */
 h1, h2, h3, .font-display {
   font-family: var(--font-display);
   letter-spacing: 0;

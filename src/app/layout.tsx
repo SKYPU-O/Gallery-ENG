@@ -2,23 +2,17 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { IBM_Plex_Sans_Thai, Kanit } from "next/font/google";
+import { Mitr } from "next/font/google";
 import { INFO_LINKS } from "@/lib/links";
 import { InfoLinks, NavFallback, NavLinks } from "@/components/Nav";
 import { AnnouncementBanner } from "@/components/AnnouncementBanner";
 import "./globals.css";
 
-const bodyFont = IBM_Plex_Sans_Thai({
+// ฟอนต์ Mitr ใช้ทั้งเว็บ (เนื้อหาน้ำหนัก 300 หัวข้อหนาขึ้น)
+const mitr = Mitr({
   variable: "--font-thai",
   subsets: ["thai", "latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-// ฟอนต์หัวข้อและตัวเลขคะแนน
-const displayFont = Kanit({
-  variable: "--font-kanit",
-  subsets: ["thai", "latin"],
-  weight: ["500", "600", "700", "800"],
+  weight: ["300", "400", "500", "600"],
 });
 
 export const metadata: Metadata = {
@@ -28,7 +22,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="th" className={`${bodyFont.variable} ${displayFont.variable} h-full antialiased`}>
+    <html lang="th" className={`${mitr.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-stone-100 text-stone-900">
         <header className="sticky top-0 z-20 shadow-sm">
           <div className="border-b-2 border-brand-800 bg-brand-950 text-white">
