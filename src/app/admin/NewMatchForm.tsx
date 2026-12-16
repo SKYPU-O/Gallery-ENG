@@ -7,13 +7,18 @@ import type { Sport, SportEvent, Team } from "@/lib/database.types";
 import { TeamDot } from "@/components/ui";
 
 async function loadOptions() {
-  const [sports, teams] = await Promise.all([
+  const [sports, teams, venues] = await Promise.all([
     supabase.from("sports").select("*, events(*)").order("id"),
     supabase.from("teams").select("*").order("id"),
+    supabase.from("venues").select("name").order("id"),
   ]);
   if (sports.error) throw sports.error;
   if (teams.error) throw teams.error;
-  return { sports: sports.data as (Sport & { events: SportEvent[] })[], teams: teams.data as Team[] };
+  return {
+    sports: sports.data as (Sport & { events: SportEvent[] })[],
+    teams: teams.data as Team[],
+    venues: (venues.data ?? []).map((v) => v.name as string),
+  };
 }
 
 const input = "rounded-lg border border-slate-300 px-2 py-1.5 text-sm";
@@ -27,6 +32,7 @@ export function NewMatchForm() {
   const [when, setWhen] = useState("");
   const [venue, setVenue] = useState("");
   const [round, setRound] = useState("");
+  const [stream, setStream] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -53,6 +59,7 @@ export function NewMatchForm() {
             scheduled_at: when ? new Date(`${when}:00+07:00`).toISOString() : null,
             venue: venue || null,
             round: round || null,
+            stream_url: stream.trim() || null,
           })
           .select("id")
           .single();
@@ -68,6 +75,8 @@ export function NewMatchForm() {
         setMsg({ ok: true, text: "เพิ่มแมตช์เรียบร้อย" });
         setTeamIds([]);
         setRound("");
+        setStream("");
+        setStream("");
       }}
     >
       <div className="flex items-center justify-between">
@@ -113,13 +122,21 @@ export function NewMatchForm() {
         </label>
         <label className="text-sm text-slate-600">
           สนาม
-          <input value={venue} onChange={(e) => setVenue(e.target.value)} placeholder="เช่น โรงยิม 1" className={`${input} mt-1 w-full`} />
+          <input list="venue-options" value={venue} onChange={(e) => setVenue(e.target.value)} placeholder="เช่น โรงยิม 1" className={`${input} mt-1 w-full`} />
+          <datalist id="venue-options">
+            {data?.venues.map((v) => <option key={v} value={v} />)}
+          </datalist>
         </label>
         <label className="text-sm text-slate-600">
           รอบ
           <input value={round} onChange={(e) => setRound(e.target.value)} placeholder="เช่น รอบแรก, ชิงชนะเลิศ" className={`${input} mt-1 w-full`} />
         </label>
       </div>
+
+      <label className="block text-sm text-slate-600">
+        ลิงก์ถ่ายทอดสด (ไม่บังคับ)
+        <input value={stream} onChange={(e) => setStream(e.target.value)} placeholder="https://youtube.com/live/..." className={`${input} mt-1 w-full`} />
+      </label>
 
       <div className="flex items-center gap-3">
         <button disabled={busy} className="rounded-lg bg-brand-800 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50">

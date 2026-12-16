@@ -6,6 +6,8 @@ import { fetchMatches, type MatchWithDetails } from "@/lib/queries";
 import type { MatchStatus } from "@/lib/database.types";
 import { dayKey, formatDate } from "@/lib/format";
 import { MatchCard } from "./MatchCard";
+import { TeamFilter, filterByTeam } from "./TeamFilter";
+import { useMyTeam } from "@/hooks/useMyTeam";
 import { Empty, ErrorBox, LiveIndicator, Loading } from "./ui";
 
 type Props = {
@@ -22,11 +24,12 @@ export function MatchListView({ title, description, statuses, ascending, emptyTe
     `list-${statuses.join(",")}`,
   );
   const [sportId, setSportId] = useState<number | "all">("all");
+  const [myTeam] = useMyTeam();
 
   const sports = new Map<number, { name: string; icon: string | null }>();
   data?.forEach((m) => m.event?.sport && sports.set(m.event.sport.id, m.event.sport));
 
-  const filtered = (data ?? []).filter((m) => sportId === "all" || m.event?.sport_id === sportId);
+  const filtered = filterByTeam(data ?? [], myTeam).filter((m) => sportId === "all" || m.event?.sport_id === sportId);
   const groups = new Map<string, MatchWithDetails[]>();
   for (const m of filtered) {
     const k = dayKey(m.scheduled_at);
@@ -42,6 +45,8 @@ export function MatchListView({ title, description, statuses, ascending, emptyTe
         </div>
         <LiveIndicator connected={connected} />
       </div>
+
+      <TeamFilter />
 
       {sports.size > 1 && (
         <div className="flex flex-wrap gap-2">

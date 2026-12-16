@@ -2,46 +2,47 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { INFO_LINKS, MAIN_LINKS } from "@/lib/links";
 
-const LINKS = [
-  { href: "/", label: "หน้าแรก" },
-  { href: "/schedule", label: "ตารางแข่ง" },
-  { href: "/results", label: "ผลการแข่งขัน" },
-  { href: "/standings", label: "ตารางคะแนน" },
-  { href: "/sports", label: "รายการแข่งขัน" },
-  { href: "/teams", label: "ทีม" },
-];
+function isActive(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+}
 
 export function NavLinks() {
   const pathname = usePathname();
-  return (
-    <nav className="flex gap-1 overflow-x-auto text-sm">
-      {LINKS.map((l) => {
-        const active = l.href === "/" ? pathname === "/" : pathname.startsWith(l.href);
-        return (
-          <Link
-            key={l.href}
-            href={l.href}
-            className={`whitespace-nowrap rounded-full px-3 py-1.5 transition ${
-              active ? "bg-white text-brand-800 font-semibold" : "text-brand-100 hover:bg-white/15"
-            }`}
-          >
-            {l.label}
-          </Link>
-        );
-      })}
-    </nav>
-  );
+  return <LinkRow pathname={pathname} />;
 }
 
 export function NavFallback() {
+  return <LinkRow pathname="" />;
+}
+
+function LinkRow({ pathname }: { pathname: string }) {
   return (
-    <nav className="flex gap-1 overflow-x-auto text-sm">
-      {LINKS.map((l) => (
-        <Link key={l.href} href={l.href} className="whitespace-nowrap rounded-full px-3 py-1.5 text-slate-300">
+    <nav className="-mx-1 flex gap-1 overflow-x-auto pb-1 text-sm">
+      {MAIN_LINKS.map((l) => (
+        <Link
+          key={l.href}
+          href={l.href}
+          className={`whitespace-nowrap rounded-full px-3 py-1.5 transition ${
+            isActive(pathname, l.href) ? "bg-white font-semibold text-brand-800" : "text-brand-100 hover:bg-white/15"
+          }`}
+        >
           {l.label}
         </Link>
       ))}
     </nav>
+  );
+}
+
+export function InfoLinks() {
+  return (
+    <div className="hidden gap-3 text-xs text-brand-100 sm:flex">
+      {INFO_LINKS.map((l) => (
+        <Link key={l.href} href={l.href} className="whitespace-nowrap hover:text-white hover:underline">
+          {l.label}
+        </Link>
+      ))}
+    </div>
   );
 }

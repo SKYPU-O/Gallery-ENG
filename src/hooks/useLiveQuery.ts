@@ -4,13 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
 // ตารางที่เปิด Realtime ไว้ใน Supabase
-const REALTIME_TABLES = ["matches", "match_participants", "match_events"] as const;
+const DEFAULT_TABLES = ["matches", "match_participants", "match_events"];
 
 /**
  * โหลดข้อมูลครั้งแรก แล้วโหลดใหม่อัตโนมัติทุกครั้งที่ตารางผลการแข่งขันมีการเปลี่ยนแปลง
  * (คะแนน สถานะ หรือเหตุการณ์ในแมตช์) ผ่าน Supabase Realtime
  */
-export function useLiveQuery<T>(fetcher: () => Promise<T>, key: string) {
+export function useLiveQuery<T>(fetcher: () => Promise<T>, key: string, tables: string[] = DEFAULT_TABLES) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [connected, setConnected] = useState(false);
@@ -44,7 +44,7 @@ export function useLiveQuery<T>(fetcher: () => Promise<T>, key: string) {
     };
 
     let channel = supabase.channel(`live-${key}-${Math.random().toString(36).slice(2)}`);
-    for (const table of REALTIME_TABLES) {
+    for (const table of tables) {
       channel = channel.on("postgres_changes", { event: "*", schema: "public", table }, schedule);
     }
     channel.subscribe((status) => {
@@ -56,7 +56,8 @@ export function useLiveQuery<T>(fetcher: () => Promise<T>, key: string) {
       clearTimeout(timer);
       supabase.removeChannel(channel);
     };
-  }, [key]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, tables.join(",")]);
 
   return { data, error, loading: data === null && error === null, connected };
 }

@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { fetchMatches } from "@/lib/queries";
 import type { Athlete, MatchEvent, Team } from "@/lib/database.types";
 import { formatDateTime } from "@/lib/format";
+import { StreamEmbed } from "@/components/StreamEmbed";
 import { RosterList, type RosterRow } from "@/components/RosterList";
 import { Empty, ErrorBox, LiveIndicator, Loading, SectionTitle, StatusBadge, TeamDot } from "@/components/ui";
 
@@ -112,6 +113,8 @@ export function MatchView() {
         )}
         {match.notes && <p className="mt-4 text-sm text-brand-100">{match.notes}</p>}
       </section>
+
+      {match.stream_url && <StreamEmbed url={match.stream_url} live={match.status === "live"} />}
 
       <section>
         <SectionTitle right={<LiveIndicator connected={connected} />}>เหตุการณ์ในการแข่งขัน</SectionTitle>

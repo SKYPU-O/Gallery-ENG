@@ -2,7 +2,7 @@ import { supabase } from "./supabase";
 import type { Match, MatchParticipant, Sport, SportEvent, Team, Tournament } from "./database.types";
 
 export type MatchWithDetails = Match & {
-  event: (Pick<SportEvent, "id" | "name" | "category" | "sport_id"> & {
+  event: (Pick<SportEvent, "id" | "name" | "category" | "sport_id" | "has_bracket"> & {
     sport: Pick<Sport, "id" | "name" | "icon" | "scoring_unit"> | null;
     tournament: Pick<Tournament, "id" | "name"> | null;
   }) | null;
@@ -12,8 +12,8 @@ export type MatchWithDetails = Match & {
 };
 
 export const MATCH_SELECT = `
-  id, event_id, status, round, venue, period, notes, scheduled_at, started_at, ended_at, created_at, updated_at,
-  event:events ( id, name, category, sport_id,
+  id, event_id, status, round, venue, period, notes, stream_url, bracket_round, bracket_slot, scheduled_at, started_at, ended_at, created_at, updated_at,
+  event:events ( id, name, category, sport_id, has_bracket,
     sport:sports ( id, name, icon, scoring_unit ),
     tournament:tournaments ( id, name ) ),
   participants:match_participants ( match_id, team_id, score, side, is_winner, result_rank, updated_at,

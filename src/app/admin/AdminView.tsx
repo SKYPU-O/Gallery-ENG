@@ -6,8 +6,13 @@ import { supabase } from "@/lib/supabase";
 import { fetchMatches, type MatchWithDetails } from "@/lib/queries";
 import type { MatchStatus } from "@/lib/database.types";
 import { STATUS_LABEL, formatDateTime } from "@/lib/format";
-import { useLiveQuery } from "@/hooks/useLiveQuery";
+import { useLiveQuery, useQuery } from "@/hooks/useLiveQuery";
+import { NEXT_FOR_LOSER, NEXT_FOR_WINNER } from "@/lib/bracket";
 import { NewMatchForm } from "./NewMatchForm";
+import { AnnouncementsAdmin } from "./AnnouncementsAdmin";
+import { BracketSetup } from "./BracketSetup";
+import { CsvImport } from "./CsvImport";
+import { RulesAdmin, VenuesAdmin } from "./InfoAdmin";
 import { Empty, ErrorBox, LiveIndicator, Loading, StatusBadge, TeamDot } from "@/components/ui";
 
 export function AdminView() {
@@ -46,10 +51,44 @@ export function AdminView() {
         </button>
       </div>
       {isAdmin ? (
-        <MatchEditorList />
+        <AdminTabs />
       ) : (
         <ErrorBox message="บัญชีนี้ยังไม่ได้เป็นผู้ดูแล ให้เพิ่ม user id ของบัญชีนี้ลงในตาราง admins ใน Supabase ก่อน" />
       )}
+    </div>
+  );
+}
+
+const TABS = [
+  { id: "live", label: "ผลสด / แมตช์" },
+  { id: "bracket", label: "สายแข่ง E-SPORT" },
+  { id: "announce", label: "ประกาศด่วน" },
+  { id: "athletes", label: "นักกีฬา (CSV)" },
+  { id: "venues", label: "สนาม" },
+  { id: "rules", label: "กติกา" },
+] as const;
+
+function AdminTabs() {
+  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("live");
+  return (
+    <div className="space-y-4">
+      <div className="flex gap-1 overflow-x-auto border-b border-slate-200">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            onClick={() => setTab(t.id)}
+            className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm font-semibold ${tab === t.id ? "border-brand-800 text-brand-800" : "border-transparent text-slate-500 hover:text-slate-800"}`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      {tab === "live" && <MatchEditorList />}
+      {tab === "bracket" && <BracketSetup />}
+      {tab === "announce" && <AnnouncementsAdmin />}
+      {tab === "athletes" && <CsvImport />}
+      {tab === "venues" && <VenuesAdmin />}
+      {tab === "rules" && <RulesAdmin />}
     </div>
   );
 }
@@ -106,7 +145,23 @@ function MatchEditorList() {
 function MatchEditor({ match }: { match: MatchWithDetails }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [period, setPeriod] = useState(match.period ?? "");
-  const [ev, setEv] = useState({ event_type: "", minute: "", team_id: "", points: "", description: "" });
+  const [stream, setStream] = useState(match.stream_url ?? "");
+  const [when, setWhen] = useState(
+    match.scheduled_at ? new Date(match.scheduled_at).toLocaleString("sv-SE", { timeZone: "Asia/Bangkok" }).slice(0, 16).replace(" ", "T") : "",
+  );
+  const [venue, setVenue] = useState(match.venue ?? "");
+  const [ev, setEv] = useState({ event_type: "", minute: "", team_id: "", athlete_id: "", points: "", description: "" });
+  const teamKey = match.participants.map((p) => p.team_id).join(",");
+  const roster = useQuery(async () => {
+    if (!teamKey) return [] as { athlete_id: number; team_id: number; athlete: { full_name: string } | null }[];
+    const { data, error } = await supabase
+      .from("event_rosters")
+      .select("athlete_id, team_id, athlete:athletes(full_name)")
+      .eq("event_id", match.event_id)
+      .in("team_id", teamKey.split(",").map(Number));
+    if (error) throw error;
+    return data as unknown as { athlete_id: number; team_id: number; athlete: { full_name: string } | null }[];
+  }, `roster-${match.event_id}-${teamKey}`);
   const ranked = match.participants.length > 2 || match.participants.some((p) => p.result_rank != null);
 
   const run = async (p: PromiseLike<{ error: { message: string } | null }>) => {
@@ -135,8 +190,34 @@ function MatchEditor({ match }: { match: MatchWithDetails }) {
             .eq("match_id", match.id).eq("team_id", p.team_id),
         );
       }
+      if (match.bracket_round === 1 && match.bracket_slot) {
+        if (best.length !== 1 || match.participants.length !== 2) {
+          await run(supabase.from("matches").update(patch).eq("id", match.id));
+          setMsg("คะแนนเสมอ ระบบจึงยังไม่ส่งทีมเข้ารอบถัดไป แก้คะแนนแล้วกดจบการแข่งขันอีกครั้ง");
+          return;
+        }
+        const loser = match.participants.find((p) => p.team_id !== best[0])!.team_id;
+        await advance(NEXT_FOR_WINNER, best[0]);
+        await advance(NEXT_FOR_LOSER, loser);
+      }
     }
     await run(supabase.from("matches").update(patch).eq("id", match.id));
+  };
+
+  // ส่งทีมเข้าแมตช์รอบถัดไปของสายน็อกเอาต์ (ฝั่งเดียวกับหมายเลขคู่)
+  const advance = async (to: { round: number; slot: number }, teamId: number) => {
+    const { data: next } = await supabase
+      .from("matches")
+      .select("id")
+      .eq("event_id", match.event_id)
+      .eq("bracket_round", to.round)
+      .eq("bracket_slot", to.slot)
+      .maybeSingle();
+    if (!next) return;
+    await supabase.from("match_participants").delete().eq("match_id", next.id).eq("side", match.bracket_slot!);
+    await run(
+      supabase.from("match_participants").upsert({ match_id: next.id, team_id: teamId, side: match.bracket_slot, score: 0 }),
+    );
   };
 
   const updateParticipant = (teamId: number, patch: { score?: number; result_rank?: number | null }) =>
@@ -199,7 +280,37 @@ function MatchEditor({ match }: { match: MatchWithDetails }) {
       </div>
 
       <form
-        className="mt-3 grid gap-2 sm:grid-cols-[1fr_5rem_1fr_5rem_1fr_auto]"
+        className="mt-3 flex flex-wrap items-center gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          run(
+            supabase
+              .from("matches")
+              .update({ scheduled_at: when ? new Date(`${when}:00+07:00`).toISOString() : null, venue: venue.trim() || null })
+              .eq("id", match.id),
+          );
+        }}
+      >
+        <span className="text-sm">🗓</span>
+        <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm" />
+        <input value={venue} onChange={(e) => setVenue(e.target.value)} placeholder="สนาม" className="w-40 rounded-lg border border-slate-300 px-2 py-1.5 text-sm" />
+        <button className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm">บันทึกเวลา/สนาม</button>
+      </form>
+
+      <form
+        className="mt-3 flex items-center gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          run(supabase.from("matches").update({ stream_url: stream.trim() || null }).eq("id", match.id));
+        }}
+      >
+        <span className="text-sm">📺</span>
+        <input value={stream} onChange={(e) => setStream(e.target.value)} placeholder="ลิงก์ถ่ายทอดสด (YouTube, Facebook, Twitch)" className="flex-1 rounded-lg border border-slate-300 px-2 py-1.5 text-sm" />
+        <button className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm">บันทึกลิงก์</button>
+      </form>
+
+      <form
+        className="mt-3 grid gap-2 sm:grid-cols-[1fr_4rem_1fr_1fr_4rem_1fr_auto]"
         onSubmit={async (e) => {
           e.preventDefault();
           const ok = await run(
@@ -208,20 +319,36 @@ function MatchEditor({ match }: { match: MatchWithDetails }) {
               event_type: ev.event_type,
               minute: ev.minute || null,
               team_id: ev.team_id ? Number(ev.team_id) : null,
+              athlete_id: ev.athlete_id ? Number(ev.athlete_id) : null,
               points: ev.points ? Number(ev.points) : null,
               description: ev.description || null,
             }),
           );
-          if (ok) setEv({ event_type: "", minute: "", team_id: "", points: "", description: "" });
+          if (ok) setEv({ event_type: "", minute: "", team_id: "", athlete_id: "", points: "", description: "" });
         }}
       >
         <input required value={ev.event_type} onChange={(e) => setEv({ ...ev, event_type: e.target.value })} placeholder="เหตุการณ์ เช่น ประตู, ใบเหลือง" className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm" />
         <input value={ev.minute} onChange={(e) => setEv({ ...ev, minute: e.target.value })} placeholder="นาที" className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm" />
-        <select value={ev.team_id} onChange={(e) => setEv({ ...ev, team_id: e.target.value })} className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm">
+        <select value={ev.team_id} onChange={(e) => setEv({ ...ev, team_id: e.target.value, athlete_id: "" })} className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm">
           <option value="">ทีม</option>
           {match.participants.map((p) => (
             <option key={p.team_id} value={p.team_id}>{p.team?.name}</option>
           ))}
+        </select>
+        <select
+          value={ev.athlete_id}
+          onChange={(e) => {
+            const r = roster.data?.find((x) => String(x.athlete_id) === e.target.value);
+            setEv({ ...ev, athlete_id: e.target.value, team_id: r ? String(r.team_id) : ev.team_id });
+          }}
+          className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm"
+        >
+          <option value="">นักกีฬา</option>
+          {roster.data
+            ?.filter((r) => !ev.team_id || String(r.team_id) === ev.team_id)
+            .map((r) => (
+              <option key={r.athlete_id} value={r.athlete_id}>{r.athlete?.full_name}</option>
+            ))}
         </select>
         <input type="number" value={ev.points} onChange={(e) => setEv({ ...ev, points: e.target.value })} placeholder="แต้ม" className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm" />
         <input value={ev.description} onChange={(e) => setEv({ ...ev, description: e.target.value })} placeholder="รายละเอียด" className="rounded-lg border border-slate-300 px-2 py-1.5 text-sm" />

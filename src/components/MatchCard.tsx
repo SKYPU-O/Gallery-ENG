@@ -66,6 +66,7 @@ export function MatchCard({ match, showDate = false }: { match: MatchWithDetails
         {!showDate && showScore && <span>🕒 {formatTime(match.scheduled_at)}</span>}
         {match.venue && <span>📍 {match.venue}</span>}
         {match.status === "live" && match.period && <span className="font-semibold text-red-600">⏱ {match.period}</span>}
+        {match.stream_url && <span className="font-semibold text-red-600">📺 มีถ่ายทอดสด</span>}
       </div>
     </Link>
   );

@@ -8,25 +8,34 @@ import { supabase } from "@/lib/supabase";
 import type { Sport } from "@/lib/database.types";
 import { MatchCard } from "@/components/MatchCard";
 import { fetchStandings } from "@/lib/standings";
+import { TeamFilter, filterByTeam } from "@/components/TeamFilter";
+import { useMyTeam } from "@/hooks/useMyTeam";
 import { Empty, ErrorBox, LiveIndicator, Loading, SectionTitle, TeamDot } from "@/components/ui";
 
 async function loadHome() {
   const [live, upcoming, recent] = await Promise.all([
     fetchMatches({ status: ["live"] }),
     fetchMatches({ status: ["scheduled", "postponed"], limit: 30 }),
-    fetchMatches({ status: ["finished"], ascending: false, limit: 6 }),
+    fetchMatches({ status: ["finished"], ascending: false, limit: 30 }),
   ]);
   const today = todayKey();
   return {
     live,
     today: upcoming.filter((m) => dayKey(m.scheduled_at) === today),
-    next: upcoming.filter((m) => dayKey(m.scheduled_at) !== today).slice(0, 6),
+    next: upcoming.filter((m) => dayKey(m.scheduled_at) !== today),
     recent,
   };
 }
 
 export function HomeView() {
-  const { data, error, loading, connected } = useLiveQuery(loadHome, "home");
+  const { data: raw, error, loading, connected } = useLiveQuery(loadHome, "home");
+  const [myTeam] = useMyTeam();
+  const data = raw && {
+    live: filterByTeam(raw.live, myTeam),
+    today: filterByTeam(raw.today, myTeam),
+    next: filterByTeam(raw.next, myTeam).slice(0, 6),
+    recent: filterByTeam(raw.recent, myTeam).slice(0, 6),
+  };
   const standings = useLiveQuery(fetchStandings, "home-standings");
   const sports = useQuery(async () => {
     const { data, error } = await supabase.from("sports").select("*").order("name");
@@ -85,6 +94,8 @@ export function HomeView() {
           </div>
         </section>
       )}
+
+      <TeamFilter />
 
       <section>
         <SectionTitle right={<LiveIndicator connected={connected} />}>

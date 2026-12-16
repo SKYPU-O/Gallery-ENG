@@ -19,6 +19,7 @@ export type Sport = {
   name: string;
   icon: string | null;
   scoring_unit: string | null;
+  rules: string | null;
   created_at: string;
 };
 
@@ -28,6 +29,7 @@ export type SportEvent = {
   category: string | null;
   sport_id: number;
   tournament_id: number;
+  has_bracket: boolean;
   created_at: string;
 };
 
@@ -67,6 +69,9 @@ export type Match = {
   venue: string | null;
   period: string | null;
   notes: string | null;
+  stream_url: string | null;
+  bracket_round: number | null;
+  bracket_slot: number | null;
   scheduled_at: string | null;
   started_at: string | null;
   ended_at: string | null;
@@ -105,4 +110,21 @@ export type EventStanding = {
   draws: number | null;
   losses: number | null;
   score_for: number | null;
+};
+
+export type Announcement = {
+  id: number;
+  message: string;
+  level: "info" | "warning" | "urgent";
+  active: boolean;
+  created_at: string;
+};
+
+export type Venue = {
+  id: number;
+  name: string;
+  description: string | null;
+  map_url: string | null;
+  image_url: string | null;
+  created_at: string;
 };
