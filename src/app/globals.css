@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-thai), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-thai), ui-sans-serif, sans-serif;
+}
+
+/* Mitr ตัวหนามาก จึงลดน้ำหนักของคลาสตัวหนาลงหนึ่งระดับให้ดูโปร่งขึ้น */
+@theme {
+  --font-weight-medium: 400;
+  --font-weight-semibold: 500;
+  --font-weight-bold: 500;
+  --font-weight-extrabold: 600;
+  --font-weight-black: 600;
+}
+
+/* ธีมแดงเลือดหมู-ดำ: เฉด 50–800 เป็นแดงเลือดหมูจากโลโก้ (#7E0001) เฉด 900–950 เป็นดำ */
+@theme {
+  --color-brand-50: #fdf2f2;
+  --color-brand-100: #fbe3e3;
+  --color-brand-200: #f5c2c2;
+  --color-brand-300: #ec9393;
+  --color-brand-400: #dc5a5a;
+  --color-brand-500: #c42b2b;
+  --color-brand-600: #a50f0f;
+  --color-brand-700: #8e0405;
+  --color-brand-800: #7e0001;
+  --color-brand-900: #171717;
+  --color-brand-950: #0a0a0a;
+
+  --animate-page: page-in 0.35s ease-out both;
+  --animate-rise: rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-pop: pop 0.5s ease-out;
+  --animate-grow: grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-float: float 3s ease-in-out infinite;
+  --animate-draw: draw 0.6s ease-out both;
+  --animate-flash: flash 1.2s ease-out;
+
+  @keyframes page-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  /* คะแนนเด้งและไฮไลต์เมื่อเปลี่ยน */
+  @keyframes pop {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.45); color: #dc2626; }
+    100% { transform: scale(1); }
+  }
+  /* พื้นหลังกะพริบสีเหลืองเมื่อคะแนนเปลี่ยน */
+  @keyframes flash {
+    0%, 20% { background-color: rgb(253 224 71 / 0.7); }
+    100% { background-color: transparent; }
+  }
+  @keyframes grow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-6px) rotate(3deg); }
+  }
+  @keyframes draw {
+    from { opacity: 0; clip-path: inset(0 100% 0 0); }
+    to { opacity: 1; clip-path: inset(0 0 0 0); }
+  }
+}
+
+body {
+  font-family: var(--font-sans);
+  font-weight: 300;
+}
+
+/* หัวข้อ */
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0;
+}
+
+/* ผู้ที่ตั้งค่าลดการเคลื่อนไหวในเครื่อง จะไม่เห็นแอนิเมชัน */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
