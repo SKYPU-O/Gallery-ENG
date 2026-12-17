@@ -103,34 +103,39 @@ export function HomeView() {
                   <span className="h-2 w-2 animate-pulse rounded-full bg-red-600" /> กำลังแข่งขัน
                 </span>
               </SectionTitle>
-              <MatchList matches={data!.live} />
+              <MatchList matches={data!.live} wide />
             </section>
           )}
 
-          <section>
-            <SectionTitle right={<MoreLink href="/schedule">ตารางทั้งหมด</MoreLink>}>แข่งวันนี้</SectionTitle>
-            {data!.today.length === 0 ? (
-              <p className="rounded-2xl bg-white px-4 py-5 text-sm text-stone-500 ring-1 ring-stone-200">
-                วันนี้ไม่มีแมตช์ที่รอแข่ง
-              </p>
-            ) : (
-              <MatchList matches={data!.today} />
-            )}
-          </section>
+          <div className="grid items-start gap-7 lg:grid-cols-2 lg:gap-8">
+            <div className="space-y-7">
+              <section>
+                <SectionTitle right={<MoreLink href="/schedule">ตารางทั้งหมด</MoreLink>}>แข่งวันนี้</SectionTitle>
+                {data!.today.length === 0 ? (
+                  <p className="rounded-2xl bg-white px-4 py-5 text-sm text-stone-500 ring-1 ring-stone-200">
+                    วันนี้ไม่มีแมตช์ที่รอแข่ง
+                  </p>
+                ) : (
+                  <MatchList matches={data!.today} />
+                )}
+              </section>
 
-          {data!.next.length > 0 && (
-            <section>
-              <SectionTitle>นัดถัดไป</SectionTitle>
-              <MatchList matches={data!.next} showDate />
-            </section>
-          )}
-
-          {data!.recent.length > 0 && (
-            <section>
-              <SectionTitle right={<MoreLink href="/results">ผลทั้งหมด</MoreLink>}>ผลล่าสุด</SectionTitle>
-              <MatchList matches={data!.recent} showDate />
-            </section>
-          )}
+              {data!.next.length > 0 && (
+                <section>
+                  <SectionTitle>นัดถัดไป</SectionTitle>
+                  <MatchList matches={data!.next} showDate />
+                </section>
+              )}
+            </div>
+            <div className="space-y-7">
+              {data!.recent.length > 0 && (
+                <section>
+                  <SectionTitle right={<MoreLink href="/results">ผลทั้งหมด</MoreLink>}>ผลล่าสุด</SectionTitle>
+                  <MatchList matches={data!.recent} showDate />
+                </section>
+              )}
+            </div>
+          </div>
         </>
       )}
     </div>

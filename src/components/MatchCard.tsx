@@ -8,15 +8,21 @@ const TZ = "Asia/Bangkok";
 const shortDate = (iso: string) =>
   new Date(iso).toLocaleDateString("th-TH", { timeZone: TZ, day: "numeric", month: "short" });
 
-/** รายการแมตช์ในกล่องเดียว แบ่งแต่ละแมตช์ด้วยเส้นบาง ๆ */
-export function MatchList({ matches, showDate = false }: { matches: MatchWithDetails[]; showDate?: boolean }) {
+/** รายการแมตช์ในกล่องเดียว แบ่งแต่ละแมตช์ด้วยเส้นบาง ๆ (wide = จอใหญ่แสดง 2 คอลัมน์) */
+export function MatchList({ matches, showDate = false, wide = false }: { matches: MatchWithDetails[]; showDate?: boolean; wide?: boolean }) {
   return (
-    <div className="divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200">
-      {matches.map((m, i) => (
-        <div key={m.id} className="animate-rise" style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}>
-          <MatchCard match={m} showDate={showDate} />
-        </div>
-      ))}
+    <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200">
+      <div className={`-mb-px ${wide ? "lg:grid lg:grid-cols-2" : ""}`}>
+        {matches.map((m, i) => (
+          <div
+            key={m.id}
+            className={`animate-rise border-b border-stone-100 ${wide ? "lg:odd:border-r" : ""}`}
+            style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}
+          >
+            <MatchCard match={m} showDate={showDate} />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -43,7 +49,7 @@ export function MatchCard({ match, showDate = false }: { match: MatchWithDetails
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-600" /> สด
           </span>
         ) : match.status === "scheduled" ? (
-          <span className="text-sm font-bold tabular-nums text-stone-800">{formatTime(match.scheduled_at)}</span>
+          <span className="whitespace-nowrap text-sm font-bold tabular-nums text-stone-800">{formatTime(match.scheduled_at).replace(" น.", "")}</span>
         ) : (
           <span
             className={`text-xs font-semibold ${

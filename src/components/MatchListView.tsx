@@ -73,7 +73,7 @@ export function MatchListView({ title, description, statuses, ascending, emptyTe
             <h2 className="mb-2 text-xs font-bold uppercase tracking-wide text-stone-500">
               {day === "ไม่ระบุ" ? "ยังไม่กำหนดวัน" : formatDate(matches[0].scheduled_at)}
             </h2>
-            <MatchList matches={matches} />
+            <MatchList matches={matches} wide />
           </section>
         ))
       )}
