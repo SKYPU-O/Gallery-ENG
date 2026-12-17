@@ -77,40 +77,40 @@ export function HomeView() {
                 <Link
                   key={r.team.id}
                   href="/standings"
-                  className="group relative animate-rise overflow-hidden rounded-2xl p-4 text-white shadow-md ring-1 ring-white/5 transition duration-200 hover:-translate-y-1 hover:shadow-xl"
-                  style={{ background: `linear-gradient(135deg, #0a0a0a 0%, #171717 45%, #5e0001 85%, ${color}66 120%)`, animationDelay: `${i * 70}ms` }}
+                  className="group relative animate-rise overflow-hidden rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 transition duration-200 hover:-translate-y-1 hover:shadow-lg"
+                  style={{ animationDelay: `${i * 70}ms` }}
                 >
                   <span className="absolute inset-x-0 top-0 h-1.5" style={{ background: color }} />
                   {/* เลขอันดับตัวใหญ่ */}
                   {!noScore && (
                     <span
-                      className="font-display pointer-events-none absolute -top-2 right-2 text-7xl leading-none font-bold opacity-25 transition group-hover:opacity-40"
+                      className="font-display pointer-events-none absolute -top-2 right-2 text-7xl leading-none font-bold opacity-20 transition group-hover:opacity-35"
                       style={{ color }}
                     >
                       {rank}
                     </span>
                   )}
-                  <p className="relative text-xs font-medium text-neutral-400">
+                  <p className="relative text-xs font-medium text-stone-500">
                     {noScore ? "ยังไม่มีคะแนน" : tied ? `อันดับร่วม ${rank}` : `อันดับ ${rank}`}
                     {!noScore && rank === 1 && " 👑"}
                   </p>
                   <p className="relative mt-1 flex items-center gap-2 text-lg font-bold">
-                    <span className="h-3 w-3 rounded-full ring-2 ring-white/20" style={{ background: color }} /> {r.team.name}
+                    <span className="h-3 w-3 rounded-full ring-2 ring-white" style={{ background: color }} /> {r.team.name}
                   </p>
                   <p className="relative mt-2 flex items-baseline gap-1.5">
                     <span key={r.points} className="font-display inline-block animate-pop text-4xl font-bold tabular-nums" style={{ color }}>
                       {r.points}
                     </span>
-                    <span className="text-sm text-neutral-400">คะแนน</span>
+                    <span className="text-sm text-stone-500">คะแนน</span>
                   </p>
                   {/* แถบเทียบคะแนนกับสีที่นำ */}
-                  <span className="relative mt-3 block h-1.5 overflow-hidden rounded-full bg-white/10">
+                  <span className="relative mt-3 block h-2 overflow-hidden rounded-full" style={{ background: `${color}33` }}>
                     <span
                       className="block h-full origin-left animate-grow rounded-full transition-[width] duration-700"
                       style={{ width: `${top && r.points ? Math.max(3, (r.points / top) * 100) : 0}%`, background: color }}
                     />
                   </span>
-                  <span className="relative mt-1 block text-[11px] text-neutral-400">
+                  <span className="relative mt-1 block text-[11px] text-stone-500">
                     {noScore ? "รอผลแมตช์แรก" : rank === 1 ? "นำอยู่" : `ตามหลัง ${top - r.points} คะแนน`}
                   </span>
                 </Link>
