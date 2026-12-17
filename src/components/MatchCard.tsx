@@ -11,7 +11,7 @@ const shortDate = (iso: string) =>
 /** รายการแมตช์ในกล่องเดียว แบ่งแต่ละแมตช์ด้วยเส้นบาง ๆ (wide = จอใหญ่แสดง 2 คอลัมน์) */
 export function MatchList({ matches, showDate = false, wide = false }: { matches: MatchWithDetails[]; showDate?: boolean; wide?: boolean }) {
   return (
-    <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200">
+    <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-stone-200">
       <div className={`-mb-px ${wide ? "lg:grid lg:grid-cols-2" : ""}`}>
         {matches.map((m, i) => (
           <div
@@ -38,7 +38,7 @@ export function MatchCard({ match, showDate = false }: { match: MatchWithDetails
   return (
     <Link
       href={`/matches/${match.id}`}
-      className={`relative flex gap-4 px-4 py-3 transition duration-200 hover:bg-stone-50 active:scale-[0.99] ${live ? "bg-red-50/40" : ""}`}
+      className={`group relative flex gap-4 px-4 py-3 transition duration-200 hover:bg-stone-50 hover:pl-5 active:scale-[0.99] ${live ? "bg-red-50/40" : ""}`}
     >
       {live && <span className="absolute inset-y-0 left-0 w-1 bg-red-600" />}
 
@@ -67,8 +67,12 @@ export function MatchCard({ match, showDate = false }: { match: MatchWithDetails
 
       {/* ทีมและคะแนน */}
       <div className="min-w-0 flex-1">
-        <p className="mb-1 truncate text-xs text-stone-500">
-          {sport?.icon ? `${sport.icon} ` : ""}
+        <p className="mb-1 flex items-center truncate text-xs text-stone-500">
+          {sport?.icon && (
+            <span className="mr-1.5 inline-grid h-5 w-5 place-items-center rounded-md bg-stone-100 text-[12px] transition group-hover:scale-110">
+              {sport.icon}
+            </span>
+          )}
           {match.event?.name}
           {match.round ? ` · ${match.round}` : ""}
           {match.stream_url && <span className="ml-1.5 font-semibold text-red-600">● ถ่ายทอดสด</span>}
@@ -89,7 +93,7 @@ export function MatchCard({ match, showDate = false }: { match: MatchWithDetails
                   {showScore && (
                     <span
                       key={`${match.id}-${p.team_id}-${p.score}`}
-                      className={`font-display inline-block min-w-6 text-right font-bold tabular-nums ${live ? "animate-pop text-red-600" : ""} ${live ? "text-red-600" : lost ? "text-stone-400" : "text-stone-900"}`}
+                      className={`font-display inline-block min-w-6 rounded px-1 text-right font-bold tabular-nums ${live ? "animate-[pop_0.5s_ease-out,flash_1.2s_ease-out] text-red-600" : ""} ${live ? "text-red-600" : lost ? "text-stone-400" : "text-stone-900"}`}
                     >
                       {p.score}
                       {ranked && sport?.scoring_unit ? <span className="ml-0.5 text-xs font-normal">{sport.scoring_unit}</span> : null}

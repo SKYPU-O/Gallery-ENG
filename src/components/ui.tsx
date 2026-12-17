@@ -60,7 +60,7 @@ export function ErrorBox({ message }: { message: string }) {
 
 export function Empty({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl bg-white p-6 ring-1 ring-stone-200 text-center text-sm text-stone-500">
+    <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-stone-200 text-center text-sm text-stone-500">
       {children}
     </div>
   );

@@ -8,7 +8,7 @@ import { MatchList } from "@/components/MatchCard";
 import { fetchStandings } from "@/lib/standings";
 import { TeamFilter, filterByTeam } from "@/components/TeamFilter";
 import { useMyTeam } from "@/hooks/useMyTeam";
-import { ErrorBox, LiveIndicator, Loading, SectionTitle, TeamDot } from "@/components/ui";
+import { ErrorBox, LiveIndicator, Loading, SectionTitle } from "@/components/ui";
 
 async function loadHome() {
   const [live, upcoming, recent] = await Promise.all([
@@ -45,6 +45,7 @@ export function HomeView() {
   };
   const standings = useLiveQuery(fetchStandings, "home-standings");
   const overall = standings.data?.overall ?? [];
+  const top = overall[0]?.points ?? 0;
 
   return (
     <div className="space-y-7">
@@ -66,24 +67,53 @@ export function HomeView() {
       {overall.length > 0 && (
         <section>
           <SectionTitle right={<MoreLink href="/standings">ดูแยกกีฬา</MoreLink>}>คะแนนรวมแต่ละสี</SectionTitle>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {overall.map((r, i) => (
-              <Link
-                key={r.team.id}
-                href="/standings"
-                className="animate-rise rounded-2xl bg-white p-4 ring-1 ring-stone-200 transition hover:-translate-y-0.5 hover:shadow-md"
-                style={{ borderTop: `6px solid ${r.team.color ?? "#a8a29e"}`, animationDelay: `${i * 70}ms` }}
-              >
-                <p className="text-xs font-semibold text-stone-400">อันดับ {rankOf(overall, i)}</p>
-                <p className="mt-1 flex items-center gap-2 font-bold">
-                  <TeamDot team={r.team} /> {r.team.name}
-                </p>
-                <p className="mt-1 text-3xl font-bold tabular-nums text-brand-800">
-                  <span key={r.points} className="font-display inline-block animate-pop">{r.points}</span>{" "}
-                  <span className="text-sm font-semibold text-stone-400">คะแนน</span>
-                </p>
-              </Link>
-            ))}
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {overall.map((r, i) => {
+              const color = r.team.color ?? "#a8a29e";
+              const rank = rankOf(overall, i);
+              const tied = overall.filter((x) => x.points === r.points).length > 1;
+              const noScore = top === 0;
+              return (
+                <Link
+                  key={r.team.id}
+                  href="/standings"
+                  className="group relative animate-rise overflow-hidden rounded-2xl p-4 shadow-sm ring-1 ring-black/5 transition duration-200 hover:-translate-y-1 hover:shadow-lg"
+                  style={{ background: `linear-gradient(145deg, ${color}1f, ${color}08 60%, #fff)`, animationDelay: `${i * 70}ms` }}
+                >
+                  <span className="absolute inset-x-0 top-0 h-1.5" style={{ background: color }} />
+                  {/* เลขอันดับตัวใหญ่ */}
+                  <span
+                    className="font-display pointer-events-none absolute -top-2 right-2 text-7xl leading-none font-bold opacity-15 transition group-hover:opacity-25"
+                    style={{ color }}
+                  >
+                    {noScore ? "–" : rank}
+                  </span>
+                  <p className="relative text-xs font-medium text-stone-500">
+                    {noScore ? "ยังไม่มีคะแนน" : tied ? `อันดับร่วม ${rank}` : `อันดับ ${rank}`}
+                    {!noScore && rank === 1 && " 👑"}
+                  </p>
+                  <p className="relative mt-1 flex items-center gap-2 text-lg font-bold">
+                    <span className="h-3 w-3 rounded-full ring-2 ring-white" style={{ background: color }} /> {r.team.name}
+                  </p>
+                  <p className="relative mt-2 flex items-baseline gap-1.5">
+                    <span key={r.points} className="font-display inline-block animate-pop text-4xl font-bold tabular-nums" style={{ color }}>
+                      {r.points}
+                    </span>
+                    <span className="text-sm text-stone-500">คะแนน</span>
+                  </p>
+                  {/* แถบเทียบคะแนนกับสีที่นำ */}
+                  <span className="relative mt-3 block h-1.5 overflow-hidden rounded-full bg-black/5">
+                    <span
+                      className="block h-full origin-left animate-grow rounded-full transition-[width] duration-700"
+                      style={{ width: `${top && r.points ? Math.max(3, (r.points / top) * 100) : 0}%`, background: color }}
+                    />
+                  </span>
+                  <span className="relative mt-1 block text-[11px] text-stone-400">
+                    {noScore ? "รอผลแมตช์แรก" : rank === 1 ? "นำอยู่" : `ตามหลัง ${top - r.points} คะแนน`}
+                  </span>
+                </Link>
+              );
+            })}
           </div>
         </section>
       )}
