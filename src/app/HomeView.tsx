@@ -69,7 +69,6 @@ export function HomeView() {
           <SectionTitle right={<MoreLink href="/standings">ดูแยกกีฬา</MoreLink>}>คะแนนรวมแต่ละสี</SectionTitle>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {overall.map((r, i) => {
-              const color = r.team.color ?? "#a8a29e";
               const rank = rankOf(overall, i);
               const tied = overall.filter((x) => x.points === r.points).length > 1;
               const noScore = top === 0;
@@ -80,13 +79,10 @@ export function HomeView() {
                   className="group relative animate-rise overflow-hidden rounded-2xl bg-white p-4 shadow-sm ring-1 ring-stone-200 transition duration-200 hover:-translate-y-1 hover:shadow-lg"
                   style={{ animationDelay: `${i * 70}ms` }}
                 >
-                  <span className="absolute inset-x-0 top-0 h-1.5" style={{ background: color }} />
+                  <span className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-brand-800 to-brand-950" />
                   {/* เลขอันดับตัวใหญ่ */}
                   {!noScore && (
-                    <span
-                      className="font-display pointer-events-none absolute -top-2 right-2 text-7xl leading-none font-bold opacity-20 transition group-hover:opacity-35"
-                      style={{ color }}
-                    >
+                    <span className="font-display pointer-events-none absolute -top-2 right-2 text-7xl leading-none font-bold text-brand-800 opacity-15 transition group-hover:opacity-30">
                       {rank}
                     </span>
                   )}
@@ -95,19 +91,19 @@ export function HomeView() {
                     {!noScore && rank === 1 && " 👑"}
                   </p>
                   <p className="relative mt-1 flex items-center gap-2 text-lg font-bold">
-                    <span className="h-3 w-3 rounded-full ring-2 ring-white" style={{ background: color }} /> {r.team.name}
+                    <span className="h-3 w-3 rounded-full bg-brand-800 ring-2 ring-white" /> {r.team.name}
                   </p>
                   <p className="relative mt-2 flex items-baseline gap-1.5">
-                    <span key={r.points} className="font-display inline-block animate-pop text-4xl font-bold tabular-nums" style={{ color }}>
+                    <span key={r.points} className="font-display inline-block animate-pop text-4xl font-bold text-brand-800 tabular-nums">
                       {r.points}
                     </span>
                     <span className="text-sm text-stone-500">คะแนน</span>
                   </p>
                   {/* แถบเทียบคะแนนกับสีที่นำ */}
-                  <span className="relative mt-3 block h-2 overflow-hidden rounded-full" style={{ background: `${color}33` }}>
+                  <span className="relative mt-3 block h-2 overflow-hidden rounded-full bg-brand-100">
                     <span
-                      className="block h-full origin-left animate-grow rounded-full transition-[width] duration-700"
-                      style={{ width: `${top && r.points ? Math.max(3, (r.points / top) * 100) : 0}%`, background: color }}
+                      className="block h-full origin-left animate-grow rounded-full bg-gradient-to-r from-brand-700 to-brand-950 transition-[width] duration-700"
+                      style={{ width: `${top && r.points ? Math.max(3, (r.points / top) * 100) : 0}%` }}
                     />
                   </span>
                   <span className="relative mt-1 block text-[11px] text-stone-500">
